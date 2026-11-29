@@ -1,5 +1,6 @@
 package ch.mvurdorf.platform.supporter;
 
+import ch.mvurdorf.platform.config.PlatformProperties;
 import ch.mvurdorf.platform.security.AuthenticatedUser;
 import ch.mvurdorf.platform.ui.LocalizedEnumRenderer;
 import ch.mvurdorf.platform.utils.DateUtil;
@@ -26,10 +27,12 @@ import static ch.mvurdorf.platform.ui.ComponentUtil.secondaryButton;
 import static ch.mvurdorf.platform.ui.RendererUtil.clickableIcon;
 import static ch.mvurdorf.platform.ui.RendererUtil.dateRenderer;
 import static ch.mvurdorf.platform.ui.RendererUtil.dateTimeRenderer;
+import static ch.mvurdorf.platform.ui.RendererUtil.externalLink;
 import static ch.mvurdorf.platform.ui.RendererUtil.iconPopover;
 import static com.vaadin.flow.component.icon.VaadinIcon.DOWNLOAD_ALT;
 import static com.vaadin.flow.component.icon.VaadinIcon.EDIT;
 import static com.vaadin.flow.component.icon.VaadinIcon.ENVELOPE;
+import static com.vaadin.flow.component.icon.VaadinIcon.EXTERNAL_LINK;
 import static com.vaadin.flow.component.icon.VaadinIcon.EYE;
 import static com.vaadin.flow.component.icon.VaadinIcon.INFO_CIRCLE;
 import static com.vaadin.flow.component.icon.VaadinIcon.PLUS;
@@ -47,6 +50,7 @@ public class SupporterView extends VerticalLayout {
     private final SupporterService supporterService;
     private final SupporterExcelService supporterExcelService;
     private final AuthenticatedUser authenticatedUser;
+    private final PlatformProperties platformProperties;
 
     private HorizontalLayout controls;
     private Grid<SupporterDto> grid;
@@ -54,10 +58,12 @@ public class SupporterView extends VerticalLayout {
 
     public SupporterView(SupporterService supporterService,
                          SupporterExcelService supporterExcelService,
-                         AuthenticatedUser authenticatedUser) {
+                         AuthenticatedUser authenticatedUser,
+                         PlatformProperties platformProperties) {
         this.supporterService = supporterService;
         this.supporterExcelService = supporterExcelService;
         this.authenticatedUser = authenticatedUser;
+        this.platformProperties = platformProperties;
 
         setSizeFull();
         createControls();
@@ -124,6 +130,9 @@ public class SupporterView extends VerticalLayout {
         }
         if (authenticatedUser.hasReadPermission(SUPPORTER_GROUP)) {
             grid.addColumn(clickableIcon(EYE, SupporterDialog::showReadOnly));
+            grid.addColumn(externalLink(EXTERNAL_LINK,
+                                        dto -> platformProperties.supporterPortalLink(dto.uuid()),
+                                        "Supporter-Portal"));
         }
 
         dataProvider = supporterService.dataProvider();
