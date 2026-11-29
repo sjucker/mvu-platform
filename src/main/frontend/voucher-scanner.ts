@@ -10,6 +10,7 @@ type ScannerHost = HTMLElement & {
 };
 
 let scanner: QrScanner | undefined;
+let scannerHost: ScannerHost | undefined;
 
 async function start(video: HTMLVideoElement, host: ScannerHost): Promise<void> {
   stop();
@@ -22,6 +23,7 @@ async function start(video: HTMLVideoElement, host: ScannerHost): Promise<void> 
     { preferredCamera: 'environment', highlightScanRegion: true, maxScansPerSecond: 5, returnDetailedScanResult: true },
   );
   scanner = instance;
+  scannerHost = host;
   try {
     await instance.start();
   } catch (e) {
@@ -30,13 +32,18 @@ async function start(video: HTMLVideoElement, host: ScannerHost): Promise<void> 
 }
 
 async function resume(): Promise<void> {
-  await scanner?.start();
+  try {
+    await scanner?.start();
+  } catch (e) {
+    scannerHost?.$server.onCameraError(String(e));
+  }
 }
 
 function stop(): void {
   scanner?.stop();
   scanner?.destroy();
   scanner = undefined;
+  scannerHost = undefined;
 }
 
 (window as any).mvuVoucherScanner = { start, resume, stop };

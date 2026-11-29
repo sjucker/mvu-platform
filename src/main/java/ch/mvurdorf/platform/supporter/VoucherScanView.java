@@ -32,12 +32,14 @@ import static ch.mvurdorf.platform.utils.FormatUtil.formatDate;
 import static ch.mvurdorf.platform.utils.FormatUtil.formatDateTime;
 import static com.vaadin.flow.component.button.ButtonVariant.LUMO_LARGE;
 import static com.vaadin.flow.component.notification.Notification.Position.TOP_CENTER;
+import static java.util.Objects.requireNonNullElse;
 import static org.vaadin.lineawesome.LineAwesomeIconUrl.QRCODE_SOLID;
 
 @Slf4j
 @PageTitle("Gutschein scannen")
 @Route("supporter/scan")
-@RolesAllowed({SUPPORTER_GROUP})
+// redeeming writes to the database, so read-only supporter users are not allowed (also hides the menu entry)
+@RolesAllowed({SUPPORTER_GROUP + "_WRITE"})
 @Menu(order = 7.1, icon = QRCODE_SOLID)
 @JsModule("./voucher-scanner.ts")
 @NpmPackage(value = "qr-scanner", version = "1.4.2")
@@ -86,13 +88,20 @@ public class VoucherScanView extends VerticalLayout {
 
     @Override
     protected void onDetach(DetachEvent detachEvent) {
-        getElement().executeJs("window.mvuVoucherScanner.stop()");
+        // the element is already detached, so a call on it would not be sent: run it on the page instead
+        detachEvent.getUI().getPage().executeJs("window.mvuVoucherScanner.stop()");
         super.onDetach(detachEvent);
     }
 
     @ClientCallable
     private void onQrCode(String text) {
-        showResult(supporterService.redeemVoucher(text, authenticatedUser.getName()));
+        try {
+            showResult(supporterService.redeemVoucher(text, authenticatedUser.getName()));
+        } catch (RuntimeException e) {
+            // the client has already paused the scanner, so a result with the "next" button must always be shown
+            log.error("could not redeem voucher", e);
+            showError();
+        }
     }
 
     @ClientCallable
@@ -102,21 +111,14 @@ public class VoucherScanView extends VerticalLayout {
     }
 
     private void showResult(VoucherRedemptionDto redemption) {
-        result.removeAll();
         var success = redemption.status() == VoucherRedemptionDto.Status.REDEEMED;
-        result.getStyle().setBackground(success ? "var(--lumo-success-color-10pct)" : "var(--lumo-error-color-10pct)")
-              .setBorder("2px solid " + (success ? "var(--lumo-success-color)" : "var(--lumo-error-color)"));
-
-        var title = new H3(switch (redemption.status()) {
+        startResult(success, switch (redemption.status()) {
             case REDEEMED -> "✓ Eingelöst";
             case ALREADY_REDEEMED -> "✗ Bereits eingelöst";
             case EXPIRED -> "✗ Abgelaufen";
             case NOT_ELIGIBLE -> "✗ Nicht berechtigt";
             case INVALID -> "✗ Ungültiger QR-Code";
         });
-        title.addClassNames(FontSize.XXLARGE, Margin.Top.NONE);
-        title.getStyle().setColor(success ? "var(--lumo-success-text-color)" : "var(--lumo-error-text-color)");
-        result.add(title);
 
         if (redemption.status() != VoucherRedemptionDto.Status.INVALID) {
             result.add(new Paragraph(redemption.supporterName()));
@@ -126,13 +128,32 @@ public class VoucherScanView extends VerticalLayout {
         }
         switch (redemption.status()) {
             case ALREADY_REDEEMED -> result.add(new Paragraph("Eingelöst am %s von %s".formatted(formatDateTime(redemption.redeemedAt()),
-                                                                                                   redemption.redeemedBy())));
+                                                                                                   requireNonNullElse(redemption.redeemedBy(), "-"))));
             case EXPIRED -> result.add(new Paragraph("Gültig bis " + formatDate(redemption.validUntil())));
             case NOT_ELIGIBLE -> result.add(new Paragraph("Der Supporter hat in der geforderten Zeit nicht bezahlt."));
             case INVALID -> result.add(new Paragraph("Der QR-Code ist kein gültiger Gutschein."));
             case REDEEMED -> { }
         }
+        finishResult();
+    }
 
+    private void showError() {
+        startResult(false, "✗ Fehler");
+        result.add(new Paragraph("Der Gutschein konnte nicht geprüft werden. Bitte nochmals scannen."));
+        finishResult();
+    }
+
+    private void startResult(boolean success, String titleText) {
+        result.removeAll();
+        result.getStyle().setBackground(success ? "var(--lumo-success-color-10pct)" : "var(--lumo-error-color-10pct)")
+              .setBorder("2px solid " + (success ? "var(--lumo-success-color)" : "var(--lumo-error-color)"));
+        var title = new H3(titleText);
+        title.addClassNames(FontSize.XXLARGE, Margin.Top.NONE);
+        title.getStyle().setColor(success ? "var(--lumo-success-text-color)" : "var(--lumo-error-text-color)");
+        result.add(title);
+    }
+
+    private void finishResult() {
         var next = primaryButton("Nächster Gutschein", this::next);
         next.addClassNames(Width.FULL, Margin.Top.MEDIUM);
         next.addThemeVariants(LUMO_LARGE);
