@@ -38,6 +38,7 @@ import static ch.mvurdorf.platform.ui.ComponentUtil.datePicker;
 import static ch.mvurdorf.platform.ui.ComponentUtil.image;
 import static ch.mvurdorf.platform.ui.ComponentUtil.primaryButton;
 import static ch.mvurdorf.platform.ui.RendererUtil.dateRenderer;
+import static ch.mvurdorf.platform.ui.RendererUtil.dateTimeRenderer;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 @Slf4j
@@ -104,6 +105,7 @@ public class SupporterPortalView extends AppLayout implements HasUrlParameter<St
         grid.addColumn(SupporterVoucherDto::description).setHeader("Titel");
         grid.addColumn(dateRenderer(SupporterVoucherDto::validUntil)).setHeader("Gültig bis");
         grid.addColumn(SupporterVoucherDto::code).setHeader("Code");
+        grid.addColumn(dateTimeRenderer(SupporterVoucherDto::redeemedAt)).setHeader("Eingelöst");
         grid.addComponentColumn(image(SupporterVoucherDto::code, dto -> supporterService.qrCode(supporter.externalId(), dto)))
             .setHeader("QR-Code").setWidth("200px");
 
