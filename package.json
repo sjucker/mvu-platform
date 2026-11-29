@@ -16,6 +16,7 @@
     "date-fns": "4.4.0",
     "lit": "3.3.3",
     "print-js": "1.6.0",
+    "qr-scanner": "1.4.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router": "8.5.4"
@@ -121,6 +122,7 @@
     "date-fns": "$date-fns",
     "lit": "$lit",
     "print-js": "$print-js",
+    "qr-scanner": "$qr-scanner",
     "react": "$react",
     "react-dom": "$react-dom",
     "react-router": "$react-router",
@@ -143,6 +145,7 @@
       "date-fns": "4.4.0",
       "lit": "3.3.3",
       "print-js": "1.6.0",
+      "qr-scanner": "1.4.2",
       "react": "19.3.1",
       "react-dom": "19.3.1",
       "react-router": "8.5.4"
@@ -173,6 +176,6 @@
       "workbox-routing": "7.4.1",
       "workbox-strategies": "7.4.1"
     },
-    "hash": "fee12ff2143d7cc1d727341601c07374154caf85effa12374d0f4a80f530545d"
+    "hash": "322cded222760689ee3b482800e2ede513be26fe5cfd82bf3c1454a656464d1a"
   }
 }

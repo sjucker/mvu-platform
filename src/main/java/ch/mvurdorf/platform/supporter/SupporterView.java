@@ -38,6 +38,7 @@ import static com.vaadin.flow.component.icon.VaadinIcon.INFO_CIRCLE;
 import static com.vaadin.flow.component.icon.VaadinIcon.NOTEBOOK;
 import static com.vaadin.flow.component.icon.VaadinIcon.PLUS;
 import static com.vaadin.flow.component.icon.VaadinIcon.PRINT;
+import static com.vaadin.flow.component.icon.VaadinIcon.QRCODE;
 import static com.vaadin.flow.data.value.ValueChangeMode.TIMEOUT;
 import static com.vaadin.flow.server.streams.DownloadHandler.fromInputStream;
 import static org.vaadin.lineawesome.LineAwesomeIconUrl.MONEY_BILL_ALT;
@@ -113,7 +114,10 @@ public class SupporterView extends VerticalLayout {
         var printVouchersButton = secondaryButton("Gutscheine drucken", () -> VoucherPdfDialog.show(supporterVoucherPdfService));
         printVouchersButton.setIcon(PRINT.create());
 
-        controls.add(exportExcelButton, printVouchersButton, mailingsButton);
+        var scanButton = secondaryButton("Gutschein scannen", () -> UI.getCurrent().navigate(VoucherScanView.class));
+        scanButton.setIcon(QRCODE.create());
+
+        controls.add(exportExcelButton, printVouchersButton, mailingsButton, scanButton);
     }
 
     private void createGrid() {
