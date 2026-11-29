@@ -37,6 +37,7 @@ import static ch.mvurdorf.platform.jooq.Tables.SUPPORTER_PAYMENT;
 import static ch.mvurdorf.platform.jooq.Tables.SUPPORTER_VOUCHER;
 import static ch.mvurdorf.platform.supporter.VoucherRedemptionDto.Status.ALREADY_REDEEMED;
 import static ch.mvurdorf.platform.supporter.VoucherRedemptionDto.Status.EXPIRED;
+import static ch.mvurdorf.platform.supporter.VoucherRedemptionDto.Status.INVALID;
 import static ch.mvurdorf.platform.supporter.VoucherRedemptionDto.Status.NOT_ELIGIBLE;
 import static ch.mvurdorf.platform.supporter.VoucherRedemptionDto.Status.REDEEMED;
 import static java.lang.Integer.MAX_VALUE;
@@ -280,7 +281,12 @@ public class SupporterService {
      */
     public VoucherRedemptionDto redeemVoucher(String qrCode, String redeemedBy) {
         var result = tryRedeemVoucher(qrCode, redeemedBy);
-        log.info("voucher QR code '{}' scanned by {}: {}", qrCode, redeemedBy, result.status());
+        // the raw QR code text is not logged: it is unvalidated input (may contain line breaks or unrelated personal data)
+        if (result.status() == INVALID) {
+            log.info("invalid voucher QR code scanned by {}", redeemedBy);
+        } else {
+            log.info("voucher '{}' scanned by {}: {}", result.code(), redeemedBy, result.status());
+        }
         return result;
     }
 

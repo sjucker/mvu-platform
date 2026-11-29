@@ -106,10 +106,13 @@ public class SupporterView extends VerticalLayout {
         var mailingsButton = secondaryButton("Mailings", () -> UI.getCurrent().navigate(SupporterMailingView.class));
         mailingsButton.setIcon(ENVELOPE.create());
 
-        var scanButton = secondaryButton("Gutschein scannen", () -> UI.getCurrent().navigate(VoucherScanView.class));
-        scanButton.setIcon(QRCODE.create());
+        controls.add(exportExcelButton, mailingsButton);
 
-        controls.add(exportExcelButton, mailingsButton, scanButton);
+        if (authenticatedUser.hasWritePermission(SUPPORTER_GROUP)) {
+            var scanButton = secondaryButton("Gutschein scannen", () -> UI.getCurrent().navigate(VoucherScanView.class));
+            scanButton.setIcon(QRCODE.create());
+            controls.add(scanButton);
+        }
     }
 
     private void createGrid() {
