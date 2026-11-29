@@ -130,10 +130,11 @@ public class SupporterView extends VerticalLayout {
         }
         if (authenticatedUser.hasReadPermission(SUPPORTER_GROUP)) {
             grid.addColumn(clickableIcon(EYE, SupporterDialog::showReadOnly));
-            grid.addColumn(externalLink(EXTERNAL_LINK,
-                                        dto -> platformProperties.supporterPortalLink(dto.uuid()),
-                                        "Supporter-Portal"));
         }
+
+        grid.addColumn(externalLink(EXTERNAL_LINK,
+                                    dto -> platformProperties.supporterPortalLink(dto.uuid()),
+                                    "Supporter-Portal"));
 
         dataProvider = supporterService.dataProvider();
         grid.setDataProvider(dataProvider);
