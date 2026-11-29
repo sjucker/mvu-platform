@@ -30,6 +30,7 @@ import com.vaadin.flow.server.streams.DownloadHandler;
 import com.vaadin.flow.server.streams.DownloadResponse;
 import com.vaadin.flow.theme.lumo.LumoUtility.MaxWidth;
 import com.vaadin.flow.theme.lumo.LumoUtility.Padding;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.ByteArrayInputStream;
 
@@ -39,6 +40,7 @@ import static ch.mvurdorf.platform.ui.ComponentUtil.primaryButton;
 import static ch.mvurdorf.platform.ui.RendererUtil.dateRenderer;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
+@Slf4j
 @PageTitle("Supporter")
 @Route(value = "portal", autoLayout = false)
 @AnonymousAllowed
@@ -58,6 +60,7 @@ public class SupporterPortalView extends AppLayout implements HasUrlParameter<St
     public void setParameter(BeforeEvent event, String parameter) {
         var supporter = supporterService.findByUUID(parameter).orElse(null);
         if (supporter != null) {
+            log.info("supporter {} (Referenz-Nr. {}) accessed the portal", supporter.id(), supporter.externalId());
             var tabs = new TabSheet();
             tabs.setSizeFull();
             tabs.add(new Tab("Bezahlen"), createBezahlenTab(supporter));
@@ -190,8 +193,11 @@ public class SupporterPortalView extends AppLayout implements HasUrlParameter<St
         binder.readBean(edit);
         content.add(formLayout);
         var save = primaryButton("Speichern", () -> {
+            var oldData = edit.toString();
             if (binder.writeBeanIfValid(edit)) {
                 supporterService.update(edit);
+                log.info("supporter {} (Referenz-Nr. {}) updated their data in the portal: old={}, new={}",
+                         supporter.id(), supporter.externalId(), oldData, edit);
                 Notification.show("Gespeichert!");
             } else {
                 Notification.show("Bitte alle Felder ausfüllen");
