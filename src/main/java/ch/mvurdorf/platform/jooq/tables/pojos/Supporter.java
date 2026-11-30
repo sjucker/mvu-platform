@@ -35,6 +35,7 @@ public class Supporter implements Serializable {
     private String countryCode;
     private String type;
     private LocalDate birthday;
+    private String interneNotiz;
 
     public Supporter() {}
 
@@ -57,6 +58,7 @@ public class Supporter implements Serializable {
         this.countryCode = value.countryCode;
         this.type = value.type;
         this.birthday = value.birthday;
+        this.interneNotiz = value.interneNotiz;
     }
 
     public Supporter(
@@ -77,7 +79,8 @@ public class Supporter implements Serializable {
         String strasseNr,
         String countryCode,
         String type,
-        LocalDate birthday
+        LocalDate birthday,
+        String interneNotiz
     ) {
         this.id = id;
         this.vorname = vorname;
@@ -97,6 +100,7 @@ public class Supporter implements Serializable {
         this.countryCode = countryCode;
         this.type = type;
         this.birthday = birthday;
+        this.interneNotiz = interneNotiz;
     }
 
     /**
@@ -351,6 +355,20 @@ public class Supporter implements Serializable {
         this.birthday = birthday;
     }
 
+    /**
+     * Getter for <code>public.supporter.interne_notiz</code>.
+     */
+    public String getInterneNotiz() {
+        return this.interneNotiz;
+    }
+
+    /**
+     * Setter for <code>public.supporter.interne_notiz</code>.
+     */
+    public void setInterneNotiz(String interneNotiz) {
+        this.interneNotiz = interneNotiz;
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj)
@@ -468,6 +486,12 @@ public class Supporter implements Serializable {
         }
         else if (!this.birthday.equals(other.birthday))
             return false;
+        if (this.interneNotiz == null) {
+            if (other.interneNotiz != null)
+                return false;
+        }
+        else if (!this.interneNotiz.equals(other.interneNotiz))
+            return false;
         return true;
     }
 
@@ -493,6 +517,7 @@ public class Supporter implements Serializable {
         result = prime * result + ((this.countryCode == null) ? 0 : this.countryCode.hashCode());
         result = prime * result + ((this.type == null) ? 0 : this.type.hashCode());
         result = prime * result + ((this.birthday == null) ? 0 : this.birthday.hashCode());
+        result = prime * result + ((this.interneNotiz == null) ? 0 : this.interneNotiz.hashCode());
         return result;
     }
 
@@ -518,6 +543,7 @@ public class Supporter implements Serializable {
         sb.append(", ").append(countryCode);
         sb.append(", ").append(type);
         sb.append(", ").append(birthday);
+        sb.append(", ").append(interneNotiz);
 
         sb.append(")");
         return sb.toString();

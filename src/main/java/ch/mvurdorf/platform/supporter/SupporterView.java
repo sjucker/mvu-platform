@@ -35,6 +35,7 @@ import static com.vaadin.flow.component.icon.VaadinIcon.ENVELOPE;
 import static com.vaadin.flow.component.icon.VaadinIcon.EXTERNAL_LINK;
 import static com.vaadin.flow.component.icon.VaadinIcon.EYE;
 import static com.vaadin.flow.component.icon.VaadinIcon.INFO_CIRCLE;
+import static com.vaadin.flow.component.icon.VaadinIcon.NOTEBOOK;
 import static com.vaadin.flow.component.icon.VaadinIcon.PLUS;
 import static com.vaadin.flow.data.value.ValueChangeMode.TIMEOUT;
 import static com.vaadin.flow.server.streams.DownloadHandler.fromInputStream;
@@ -121,10 +122,12 @@ public class SupporterView extends VerticalLayout {
         grid.addColumn(SupporterDto::numberOfPayments).setHeader("# Bezahlungen");
         grid.addColumn(dateRenderer(dto -> dto.lastPayment().orElse(null))).setHeader("Letzte Bezahlung");
         grid.addColumn(iconPopover(INFO_CIRCLE, SupporterDto::bemerkung)).setHeader("Info");
+        grid.addColumn(iconPopover(NOTEBOOK, SupporterDto::interneNotiz)).setHeader("Interne Notiz");
         if (authenticatedUser.hasWritePermission(SUPPORTER_GROUP)) {
             grid.addColumn(clickableIcon(EDIT,
-                                         dto -> SupporterDialog.show(dto, newPayments -> {
-                                             supporterService.addPayments(dto.id(), newPayments, authenticatedUser.getName());
+                                         dto -> SupporterDialog.show(dto, result -> {
+                                             supporterService.addPayments(dto.id(), result.newPayments(), authenticatedUser.getName());
+                                             supporterService.updateInterneNotiz(dto.id(), result.interneNotiz());
                                              dataProvider.refreshAll();
                                          })));
         }

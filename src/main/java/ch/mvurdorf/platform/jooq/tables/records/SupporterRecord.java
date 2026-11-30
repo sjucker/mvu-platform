@@ -273,6 +273,20 @@ public class SupporterRecord extends UpdatableRecordImpl<SupporterRecord> {
         return (LocalDate) get(17);
     }
 
+    /**
+     * Setter for <code>public.supporter.interne_notiz</code>.
+     */
+    public void setInterneNotiz(String value) {
+        set(18, value);
+    }
+
+    /**
+     * Getter for <code>public.supporter.interne_notiz</code>.
+     */
+    public String getInterneNotiz() {
+        return (String) get(18);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -296,7 +310,7 @@ public class SupporterRecord extends UpdatableRecordImpl<SupporterRecord> {
     /**
      * Create a detached, initialised SupporterRecord
      */
-    public SupporterRecord(Long id, String vorname, String nachname, String strasse, String ort, String email, String bemerkung, Boolean kommunikationPost, Boolean kommunikationEmail, LocalDateTime registeredAt, Long externalId, String anrede, String uuid, String plz, String strasseNr, String countryCode, String type, LocalDate birthday) {
+    public SupporterRecord(Long id, String vorname, String nachname, String strasse, String ort, String email, String bemerkung, Boolean kommunikationPost, Boolean kommunikationEmail, LocalDateTime registeredAt, Long externalId, String anrede, String uuid, String plz, String strasseNr, String countryCode, String type, LocalDate birthday, String interneNotiz) {
         super(Supporter.SUPPORTER);
 
         setId(id);
@@ -317,6 +331,7 @@ public class SupporterRecord extends UpdatableRecordImpl<SupporterRecord> {
         setCountryCode(countryCode);
         setType(type);
         setBirthday(birthday);
+        setInterneNotiz(interneNotiz);
         resetTouchedOnNotNull();
     }
 
@@ -345,6 +360,7 @@ public class SupporterRecord extends UpdatableRecordImpl<SupporterRecord> {
             setCountryCode(value.getCountryCode());
             setType(value.getType());
             setBirthday(value.getBirthday());
+            setInterneNotiz(value.getInterneNotiz());
             resetTouchedOnNotNull();
         }
     }

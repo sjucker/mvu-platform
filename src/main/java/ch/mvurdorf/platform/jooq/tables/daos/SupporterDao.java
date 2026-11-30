@@ -342,4 +342,19 @@ public class SupporterDao extends AbstractSpringDAOImpl<SupporterRecord, ch.mvur
     public List<ch.mvurdorf.platform.jooq.tables.pojos.Supporter> fetchByBirthday(LocalDate... values) {
         return fetch(Supporter.SUPPORTER.BIRTHDAY, values);
     }
+
+    /**
+     * Fetch records that have <code>interne_notiz BETWEEN lowerInclusive AND
+     * upperInclusive</code>
+     */
+    public List<ch.mvurdorf.platform.jooq.tables.pojos.Supporter> fetchRangeOfInterneNotiz(String lowerInclusive, String upperInclusive) {
+        return fetchRange(Supporter.SUPPORTER.INTERNE_NOTIZ, lowerInclusive, upperInclusive);
+    }
+
+    /**
+     * Fetch records that have <code>interne_notiz IN (values)</code>
+     */
+    public List<ch.mvurdorf.platform.jooq.tables.pojos.Supporter> fetchByInterneNotiz(String... values) {
+        return fetch(Supporter.SUPPORTER.INTERNE_NOTIZ, values);
+    }
 }

@@ -31,6 +31,7 @@ public class SupporterExcelService {
             header.createCell(7).setCellValue("Email");
             header.createCell(8).setCellValue("Kommunikation per Post");
             header.createCell(9).setCellValue("kommunikation per Email");
+            header.createCell(10).setCellValue("Interne Notiz");
 
             int rowIndex = 1;
             for (var dto : supporterService.fetchAll()) {
@@ -45,8 +46,10 @@ public class SupporterExcelService {
                 row.createCell(7).setCellValue(dto.email());
                 row.createCell(8).setCellValue(dto.kommunikationPost() ? "x" : "");
                 row.createCell(9).setCellValue(dto.kommunikationEmail() ? "x" : "");
+                row.createCell(10).setCellValue(dto.interneNotiz());
             }
-            IntStream.range(0, 9).forEach(sheet::autoSizeColumn);
+            IntStream.range(0, 10).forEach(sheet::autoSizeColumn);
+            sheet.setColumnWidth(10, 60 * 256); // fixed width, notes can be long
 
             var stream = new ByteArrayOutputStream();
             workbook.write(stream);

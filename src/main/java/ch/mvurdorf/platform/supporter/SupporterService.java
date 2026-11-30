@@ -126,6 +126,7 @@ public class SupporterService {
                                   supporterRecord.getEmail(),
                                   supporterRecord.getBirthday(),
                                   supporterRecord.getBemerkung(),
+                                  supporterRecord.getInterneNotiz(),
                                   supporterRecord.getKommunikationPost(),
                                   supporterRecord.getKommunikationEmail(),
                                   supporterRecord.getRegisteredAt(),
@@ -177,7 +178,8 @@ public class SupporterService {
                                          supporter.strasseNr(),
                                          supporter.countryCode(),
                                          supporter.type().name(),
-                                         null); // birthday can only be set in the supporter portal
+                                         null, // birthday can only be set in the supporter portal
+                                         null); // internal note is only set by the board
         supporterDao.insert(newSupporter);
 
         voucherDao.fetchRangeOfValidUntil(DateUtil.today(), DateUtil.MAX_DATE).stream()
@@ -199,6 +201,13 @@ public class SupporterService {
         var existing = supporterDao.findOptionalById(supporter.getId()).orElseThrow();
         supporter.applyTo(existing);
         supporterDao.update(existing);
+    }
+
+    public void updateInterneNotiz(Long supporterId, String interneNotiz) {
+        jooqDsl.update(SUPPORTER)
+               .set(SUPPORTER.INTERNE_NOTIZ, isBlank(interneNotiz) ? null : interneNotiz.strip())
+               .where(SUPPORTER.ID.eq(supporterId))
+               .execute();
     }
 
     private long getNextExternalId() {

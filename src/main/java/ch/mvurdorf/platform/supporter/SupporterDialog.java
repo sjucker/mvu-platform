@@ -9,10 +9,12 @@ import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.BigDecimalField;
+import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 import static ch.mvurdorf.platform.ui.ComponentUtil.clickableIcon;
@@ -44,11 +46,11 @@ public class SupporterDialog extends Dialog {
         show(dto, true, null);
     }
 
-    public static void show(SupporterDto dto, Consumer<List<SupporterPaymentDto>> callback) {
+    public static void show(SupporterDto dto, Consumer<Result> callback) {
         show(dto, false, callback);
     }
 
-    private static void show(SupporterDto dto, boolean readOnly, Consumer<List<SupporterPaymentDto>> callback) {
+    private static void show(SupporterDto dto, boolean readOnly, Consumer<Result> callback) {
         var dialog = new SupporterDialog(dto, readOnly);
         dialog.init(callback);
         dialog.setModality(STRICT);
@@ -58,12 +60,19 @@ public class SupporterDialog extends Dialog {
         dialog.open();
     }
 
-    private void init(Consumer<List<SupporterPaymentDto>> callback) {
+    private void init(Consumer<Result> callback) {
         setHeaderTitle(dto.fullName());
 
         var content = new VerticalLayout();
         content.setSizeFull();
         content.setPadding(false);
+
+        var interneNotiz = new TextArea("Interne Notiz");
+        interneNotiz.setHelperText("Nur intern sichtbar");
+        interneNotiz.setValue(Objects.toString(dto.interneNotiz(), ""));
+        interneNotiz.setReadOnly(readOnly);
+        interneNotiz.setWidthFull();
+        content.add(interneNotiz);
 
         if (!readOnly) {
             var header = new FlexLayout(new H3("Zahlungen erfassen"),
@@ -102,13 +111,17 @@ public class SupporterDialog extends Dialog {
         getFooter().add(new Button("Abbrechen", _ -> close()));
         if (!readOnly) {
             getFooter().add(primaryButton("Speichern", () -> {
-                callback.accept(newPayments.stream()
-                                           .filter(SupporterPaymentComponent::isValid)
-                                           .map(SupporterPaymentComponent::toDto)
-                                           .toList());
+                callback.accept(new Result(newPayments.stream()
+                                                      .filter(SupporterPaymentComponent::isValid)
+                                                      .map(SupporterPaymentComponent::toDto)
+                                                      .toList(),
+                                           interneNotiz.getValue()));
                 close();
             }));
         }
+    }
+
+    public record Result(List<SupporterPaymentDto> newPayments, String interneNotiz) {
     }
 
     private static class SupporterPaymentComponent extends HorizontalLayout {

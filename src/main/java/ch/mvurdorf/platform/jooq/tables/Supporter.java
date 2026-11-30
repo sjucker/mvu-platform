@@ -152,6 +152,11 @@ public class Supporter extends TableImpl<SupporterRecord> {
      */
     public final TableField<SupporterRecord, LocalDate> BIRTHDAY = createField(DSL.name("birthday"), SQLDataType.LOCALDATE, this, "");
 
+    /**
+     * The column <code>public.supporter.interne_notiz</code>.
+     */
+    public final TableField<SupporterRecord, String> INTERNE_NOTIZ = createField(DSL.name("interne_notiz"), SQLDataType.CLOB, this, "");
+
     private Supporter(Name alias, Table<SupporterRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
