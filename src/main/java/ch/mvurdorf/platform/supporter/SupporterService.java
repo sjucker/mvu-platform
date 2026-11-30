@@ -21,12 +21,15 @@ import org.jooq.DSLContext;
 import org.jooq.Record1;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.imageio.stream.MemoryCacheImageOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -197,17 +200,51 @@ public class SupporterService {
         return externalId;
     }
 
+    /**
+     * Updates only the fields a supporter can edit in the portal, so that concurrent changes to other columns
+     * (e.g. the internal note set by the board) are not overwritten.
+     */
     public void update(SupporterEditDto supporter) {
-        var existing = supporterDao.findOptionalById(supporter.getId()).orElseThrow();
-        supporter.applyTo(existing);
-        supporterDao.update(existing);
+        var updated = jooqDsl.update(SUPPORTER)
+                             .set(SUPPORTER.ANREDE, supporter.getAnrede())
+                             .set(SUPPORTER.VORNAME, supporter.getVorname())
+                             .set(SUPPORTER.NACHNAME, supporter.getNachname())
+                             .set(SUPPORTER.STRASSE, supporter.getStrasse())
+                             .set(SUPPORTER.STRASSE_NR, supporter.getStrasseNr())
+                             .set(SUPPORTER.PLZ, supporter.getPlz())
+                             .set(SUPPORTER.ORT, supporter.getOrt())
+                             .set(SUPPORTER.EMAIL, supporter.getEmail())
+                             .set(SUPPORTER.BIRTHDAY, supporter.getBirthday())
+                             .set(SUPPORTER.BEMERKUNG, supporter.getBemerkung())
+                             .set(SUPPORTER.KOMMUNIKATION_POST, supporter.isKommunikationPost())
+                             .set(SUPPORTER.KOMMUNIKATION_EMAIL, supporter.isKommunikationEmail())
+                             .where(SUPPORTER.ID.eq(supporter.getId()))
+                             .execute();
+        if (updated == 0) {
+            throw new NoSuchElementException("supporter %d not found".formatted(supporter.getId()));
+        }
     }
 
-    public void updateInterneNotiz(Long supporterId, String interneNotiz) {
-        jooqDsl.update(SUPPORTER)
-               .set(SUPPORTER.INTERNE_NOTIZ, isBlank(interneNotiz) ? null : interneNotiz.strip())
-               .where(SUPPORTER.ID.eq(supporterId))
-               .execute();
+    /**
+     * Saves the result of the board's edit dialog: new payments and the internal note, in one transaction.
+     * The note is only written if it was changed in the dialog, so a save based on a stale grid row
+     * does not overwrite a note that someone else has changed in the meantime.
+     */
+    @Transactional
+    public void save(SupporterDto supporter, SupporterDialog.Result result, String user) {
+        addPayments(supporter.id(), result.newPayments(), user);
+
+        var newNotiz = normalizeNotiz(result.interneNotiz());
+        if (!Objects.equals(newNotiz, normalizeNotiz(supporter.interneNotiz()))) {
+            jooqDsl.update(SUPPORTER)
+                   .set(SUPPORTER.INTERNE_NOTIZ, newNotiz)
+                   .where(SUPPORTER.ID.eq(supporter.id()))
+                   .execute();
+        }
+    }
+
+    private static String normalizeNotiz(String notiz) {
+        return isBlank(notiz) ? null : notiz.strip();
     }
 
     private long getNextExternalId() {
@@ -218,7 +255,7 @@ public class SupporterService {
                       .orElse(1000001L);
     }
 
-    public void addPayments(Long supporterId, List<SupporterPaymentDto> payments, String user) {
+    private void addPayments(Long supporterId, List<SupporterPaymentDto> payments, String user) {
         payments.forEach(payment -> supporterPaymentDao.insert(new SupporterPayment(null,
                                                                                     supporterId,
                                                                                     payment.datum(),

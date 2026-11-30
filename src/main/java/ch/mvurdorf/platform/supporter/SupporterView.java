@@ -126,8 +126,7 @@ public class SupporterView extends VerticalLayout {
         if (authenticatedUser.hasWritePermission(SUPPORTER_GROUP)) {
             grid.addColumn(clickableIcon(EDIT,
                                          dto -> SupporterDialog.show(dto, result -> {
-                                             supporterService.addPayments(dto.id(), result.newPayments(), authenticatedUser.getName());
-                                             supporterService.updateInterneNotiz(dto.id(), result.interneNotiz());
+                                             supporterService.save(dto, result, authenticatedUser.getName());
                                              dataProvider.refreshAll();
                                          })));
         }

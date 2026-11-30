@@ -1,6 +1,5 @@
 package ch.mvurdorf.platform.supporter;
 
-import ch.mvurdorf.platform.jooq.tables.pojos.Supporter;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -22,19 +21,4 @@ public class SupporterEditDto {
     private String bemerkung;
     private boolean kommunikationPost;
     private boolean kommunikationEmail;
-
-    public void applyTo(Supporter existing) {
-        existing.setAnrede(anrede);
-        existing.setVorname(vorname);
-        existing.setNachname(nachname);
-        existing.setStrasse(strasse);
-        existing.setStrasseNr(strasseNr);
-        existing.setPlz(plz);
-        existing.setOrt(ort);
-        existing.setEmail(email);
-        existing.setBirthday(birthday);
-        existing.setBemerkung(bemerkung);
-        existing.setKommunikationPost(kommunikationPost);
-        existing.setKommunikationEmail(kommunikationEmail);
-    }
 }
