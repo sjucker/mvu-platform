@@ -15,6 +15,7 @@ import ch.mvurdorf.platform.utils.DateUtil;
 import com.vaadin.flow.data.provider.ConfigurableFilterDataProvider;
 import com.vaadin.flow.data.provider.DataProvider;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -37,6 +38,11 @@ import java.util.stream.Stream;
 import static ch.mvurdorf.platform.jooq.Tables.SUPPORTER;
 import static ch.mvurdorf.platform.jooq.Tables.SUPPORTER_PAYMENT;
 import static ch.mvurdorf.platform.jooq.Tables.SUPPORTER_VOUCHER;
+import static ch.mvurdorf.platform.supporter.VoucherRedemptionDto.Status.ALREADY_REDEEMED;
+import static ch.mvurdorf.platform.supporter.VoucherRedemptionDto.Status.EXPIRED;
+import static ch.mvurdorf.platform.supporter.VoucherRedemptionDto.Status.INVALID;
+import static ch.mvurdorf.platform.supporter.VoucherRedemptionDto.Status.NOT_ELIGIBLE;
+import static ch.mvurdorf.platform.supporter.VoucherRedemptionDto.Status.REDEEMED;
 import static java.lang.Integer.MAX_VALUE;
 import static java.util.Locale.ROOT;
 import static org.apache.commons.lang3.StringUtils.isBlank;
@@ -45,6 +51,7 @@ import static org.jooq.Records.mapping;
 import static org.jooq.impl.DSL.multiset;
 import static org.jooq.impl.DSL.select;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SupporterService {
@@ -312,6 +319,66 @@ public class SupporterService {
                                                                                           null,
                                                                                           null,
                                                                                           paidWithinMonths)));
+    }
+
+    /**
+     * Redeems the voucher encoded in the given QR code (format {@code <externalId>:<code>}, see {@link #qrCode}).
+     * The voucher is redeemed only if it is not yet redeemed, not expired and accessible for the supporter.
+     */
+    public VoucherRedemptionDto redeemVoucher(String qrCode, String redeemedBy) {
+        var result = tryRedeemVoucher(qrCode, redeemedBy);
+        // the raw QR code text is not logged: it is unvalidated input (may contain line breaks or unrelated personal data)
+        if (result.status() == INVALID) {
+            log.info("invalid voucher QR code scanned by {}", redeemedBy);
+        } else {
+            log.info("voucher '{}' scanned by {}: {}", result.code(), redeemedBy, result.status());
+        }
+        return result;
+    }
+
+    private VoucherRedemptionDto tryRedeemVoucher(String qrCode, String redeemedBy) {
+        var parts = qrCode == null ? new String[0] : qrCode.strip().split(":", 2);
+        if (parts.length != 2 || toLong(parts[0], -1L) < 0) {
+            return VoucherRedemptionDto.invalid();
+        }
+        var externalId = toLong(parts[0]);
+        var code = parts[1];
+
+        var supporter = fetch(SUPPORTER.EXTERNAL_ID.eq(externalId)).orElse(null);
+        if (supporter == null) {
+            return VoucherRedemptionDto.invalid();
+        }
+        var voucher = findVoucher(supporter, code).orElse(null);
+        if (voucher == null) {
+            return VoucherRedemptionDto.invalid();
+        }
+
+        var today = DateUtil.today();
+        if (voucher.redeemedAt() != null) {
+            return VoucherRedemptionDto.of(ALREADY_REDEEMED, supporter, voucher);
+        }
+        if (today.isAfter(voucher.validUntil())) {
+            return VoucherRedemptionDto.of(EXPIRED, supporter, voucher);
+        }
+        if (!supporter.accessibleVouchers(today).contains(voucher)) {
+            return VoucherRedemptionDto.of(NOT_ELIGIBLE, supporter, voucher);
+        }
+
+        // only redeem if still unredeemed, so concurrent scans cannot redeem twice
+        var updated = jooqDsl.update(SUPPORTER_VOUCHER)
+                             .set(SUPPORTER_VOUCHER.REDEEMED_AT, DateUtil.now())
+                             .set(SUPPORTER_VOUCHER.REDEEMED_BY, redeemedBy)
+                             .where(SUPPORTER_VOUCHER.FK_SUPPORTER.eq(supporter.id()))
+                             .and(SUPPORTER_VOUCHER.CODE.eq(code))
+                             .and(SUPPORTER_VOUCHER.REDEEMED_AT.isNull())
+                             .execute();
+
+        var reloaded = fetch(SUPPORTER.ID.eq(supporter.id())).flatMap(it -> findVoucher(it, code)).orElse(voucher);
+        return VoucherRedemptionDto.of(updated > 0 ? REDEEMED : ALREADY_REDEEMED, supporter, reloaded);
+    }
+
+    private static Optional<SupporterVoucherDto> findVoucher(SupporterDto supporter, String code) {
+        return supporter.vouchers().stream().filter(it -> it.code().equals(code)).findFirst();
     }
 
     private static String getCode(String prefix) {
