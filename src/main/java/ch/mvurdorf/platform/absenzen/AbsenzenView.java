@@ -1,7 +1,6 @@
 package ch.mvurdorf.platform.absenzen;
 
 import ch.mvurdorf.platform.security.AuthenticatedUser;
-import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.grid.Grid;
@@ -13,8 +12,6 @@ import com.vaadin.flow.data.provider.ConfigurableFilterDataProvider;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.server.VaadinSession;
-import com.vaadin.flow.server.streams.DownloadResponse;
 import jakarta.annotation.security.RolesAllowed;
 import lombok.extern.slf4j.Slf4j;
 
@@ -22,6 +19,7 @@ import java.io.IOException;
 
 import static ch.mvurdorf.platform.security.LoginService.ABSENZEN_GROUP;
 import static ch.mvurdorf.platform.ui.ComponentUtil.datePicker;
+import static ch.mvurdorf.platform.ui.ComponentUtil.openDownload;
 import static ch.mvurdorf.platform.ui.RendererUtil.clickableIcon;
 import static ch.mvurdorf.platform.ui.RendererUtil.dateRenderer;
 import static ch.mvurdorf.platform.utils.FormatUtil.formatDate;
@@ -30,7 +28,6 @@ import static com.vaadin.flow.component.icon.VaadinIcon.CHECK_SQUARE;
 import static com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment.BASELINE;
 import static com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode.BETWEEN;
 import static com.vaadin.flow.data.value.ValueChangeMode.TIMEOUT;
-import static com.vaadin.flow.server.streams.DownloadHandler.fromInputStream;
 import static org.vaadin.lineawesome.LineAwesomeIconUrl.CLIPBOARD_CHECK_SOLID;
 
 @Slf4j
@@ -94,10 +91,8 @@ public class AbsenzenView extends VerticalLayout {
         exportButton.addClickListener(_ -> {
             var from = fromDate.getValue();
             var to = toDate.getValue();
-            try (var inputStream = absenzenExportService.export(from, to)) {
-                var resource = fromInputStream(_ -> new DownloadResponse(inputStream, "absenzen-%s-%s.xlsx".formatted(formatDate(from), formatDate(to)), "application/xlsx", -1));
-                var registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(resource);
-                UI.getCurrent().getPage().open(registration.getResourceUri().toString());
+            try {
+                openDownload(absenzenExportService.export(from, to), "absenzen-%s-%s.xlsx".formatted(formatDate(from), formatDate(to)), "application/xlsx");
             } catch (IOException e) {
                 log.error("could not export excel", e);
                 Notification.show("Ein Fehler ist aufgetreten.");

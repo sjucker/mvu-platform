@@ -7,22 +7,18 @@ import ch.mvurdorf.platform.common.Stimmlage;
 import ch.mvurdorf.platform.noten.NotenService;
 import ch.mvurdorf.platform.repertoire.RepertoireDto;
 import ch.mvurdorf.platform.security.AuthenticatedUser;
-import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.checkbox.CheckboxGroup;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.server.VaadinSession;
-import com.vaadin.flow.server.streams.DownloadHandler;
-import com.vaadin.flow.server.streams.DownloadResponse;
 import com.vaadin.flow.theme.lumo.LumoUtility.FontSize;
 import lombok.RequiredArgsConstructor;
 
-import java.io.ByteArrayInputStream;
 import java.util.Set;
 
+import static ch.mvurdorf.platform.ui.ComponentUtil.openDownload;
 import static ch.mvurdorf.platform.ui.ComponentUtil.primaryButton;
 import static ch.mvurdorf.platform.ui.ComponentUtil.secondaryButton;
 import static com.vaadin.flow.component.ModalityMode.STRICT;
@@ -90,14 +86,8 @@ public class ExportAllPdfDialog extends Dialog {
 
     private void export(RepertoireDto repertoire, Instrument instrument, Set<Stimme> stimmen, Set<Stimmlage> stimmlagen, Set<Notenschluessel> noteneschluessel) {
         try {
-
             var bytes = notenService.exportNotenToPdf(repertoire.kompositionIds(), instrument, stimmen, stimmlagen, noteneschluessel);
-
-            var registration = VaadinSession.getCurrent()
-                                            .getResourceRegistry()
-                                            .registerResource(DownloadHandler.fromInputStream(_ -> new DownloadResponse(new ByteArrayInputStream(bytes),
-                                                                                                                        repertoire.type().getDescription() + " (" + instrument.getDescription() + ").pdf", null, -1)));
-            UI.getCurrent().getPage().open(registration.getResourceUri().toString());
+            openDownload(bytes, repertoire.type().getDescription() + " (" + instrument.getDescription() + ").pdf", null);
         } catch (Exception _) {
             Notification.show("Export fehlgeschlagen...");
         }

@@ -4,10 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.stream.IntStream;
 
 @Service
@@ -19,7 +17,7 @@ public class SupporterExcelService {
 
     private final SupporterService supporterService;
 
-    public InputStream export() throws IOException {
+    public byte[] export() throws IOException {
         try (var workbook = new XSSFWorkbook()) {
             var sheet = workbook.createSheet("Supporters");
             var header = sheet.createRow(0);
@@ -56,7 +54,7 @@ public class SupporterExcelService {
 
             var stream = new ByteArrayOutputStream();
             workbook.write(stream);
-            return new ByteArrayInputStream(stream.toByteArray());
+            return stream.toByteArray();
         }
     }
 
