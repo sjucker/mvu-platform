@@ -14,14 +14,13 @@ import com.vaadin.flow.data.provider.ConfigurableFilterDataProvider;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.server.VaadinSession;
-import com.vaadin.flow.server.streams.DownloadResponse;
 import jakarta.annotation.security.RolesAllowed;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 
 import static ch.mvurdorf.platform.security.LoginService.SUPPORTER_GROUP;
+import static ch.mvurdorf.platform.ui.ComponentUtil.openDownload;
 import static ch.mvurdorf.platform.ui.ComponentUtil.primaryButton;
 import static ch.mvurdorf.platform.ui.ComponentUtil.secondaryButton;
 import static ch.mvurdorf.platform.ui.RendererUtil.clickableIcon;
@@ -38,7 +37,6 @@ import static com.vaadin.flow.component.icon.VaadinIcon.INFO_CIRCLE;
 import static com.vaadin.flow.component.icon.VaadinIcon.NOTEBOOK;
 import static com.vaadin.flow.component.icon.VaadinIcon.PLUS;
 import static com.vaadin.flow.data.value.ValueChangeMode.TIMEOUT;
-import static com.vaadin.flow.server.streams.DownloadHandler.fromInputStream;
 import static org.vaadin.lineawesome.LineAwesomeIconUrl.MONEY_BILL_ALT;
 
 @Slf4j
@@ -92,10 +90,8 @@ public class SupporterView extends VerticalLayout {
         }
 
         var exportExcelButton = secondaryButton("Excel Export", () -> {
-            try (var inputStream = supporterExcelService.export()) {
-                var resource = fromInputStream(_ -> new DownloadResponse(inputStream, "supporters-%s.xlsx".formatted(DateUtil.today()), "application/xlsx", -1));
-                var registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(resource);
-                UI.getCurrent().getPage().open(registration.getResourceUri().toString());
+            try {
+                openDownload(supporterExcelService.export(), "supporters-%s.xlsx".formatted(DateUtil.today()), "application/xlsx");
             } catch (IOException e) {
                 log.error("could not export excel", e);
                 Notification.show("Ein Fehler ist aufgetreten.");

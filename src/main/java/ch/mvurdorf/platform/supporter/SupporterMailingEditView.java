@@ -34,7 +34,6 @@ import com.vaadin.flow.router.HasUrlParameter;
 import com.vaadin.flow.router.OptionalParameter;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.server.streams.DownloadHandler;
 import com.vaadin.flow.server.streams.DownloadResponse;
 import com.vaadin.flow.server.streams.UploadHandler;
@@ -52,6 +51,7 @@ import java.util.stream.Collectors;
 import static ch.mvurdorf.platform.security.LoginService.SUPPORTER_GROUP;
 import static ch.mvurdorf.platform.supporter.SupporterMailingChannel.EMAIL;
 import static ch.mvurdorf.platform.supporter.SupporterMailingChannel.POST;
+import static ch.mvurdorf.platform.ui.ComponentUtil.openDownload;
 import static ch.mvurdorf.platform.ui.ComponentUtil.primaryButton;
 import static ch.mvurdorf.platform.ui.ComponentUtil.secondaryButton;
 import static ch.mvurdorf.platform.ui.RendererUtil.dateTimeRenderer;
@@ -442,11 +442,6 @@ public class SupporterMailingEditView extends VerticalLayout implements HasUrlPa
 
     private void downloadLetters(SupporterMailingDto mailing) {
         var pdf = supporterMailingService.letters(mailing.id());
-        var resource = DownloadHandler.fromInputStream(_ -> new DownloadResponse(new ByteArrayInputStream(pdf),
-                                                                                 "briefe-%s.pdf".formatted(DateUtil.today()),
-                                                                                 "application/pdf",
-                                                                                 pdf.length));
-        var registration = VaadinSession.getCurrent().getResourceRegistry().registerResource(resource);
-        UI.getCurrent().getPage().open(registration.getResourceUri().toString());
+        openDownload(pdf, "briefe-%s.pdf".formatted(DateUtil.today()), "application/pdf");
     }
 }
