@@ -1,5 +1,7 @@
 package ch.mvurdorf.platform.konzerte;
 
+import org.jspecify.annotations.Nullable;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -9,13 +11,13 @@ import java.util.List;
 import static ch.mvurdorf.platform.utils.FormatUtil.formatDateTime;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
-public record KonzertDto(Long id,
-                         String name,
-                         LocalDate datum,
-                         LocalTime zeit,
-                         String location,
-                         String description,
-                         String tenu,
+public record KonzertDto(@Nullable Long id,
+                         @Nullable String name,
+                         @Nullable LocalDate datum,
+                         @Nullable LocalTime zeit,
+                         @Nullable String location,
+                         @Nullable String description,
+                         @Nullable String tenu,
                          List<KonzertEntryDto> entries) {
 
     public static KonzertDto empty() {

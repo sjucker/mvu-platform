@@ -4,10 +4,10 @@ import ch.mvurdorf.platform.common.Instrument;
 import ch.mvurdorf.platform.common.Notenschluessel;
 import ch.mvurdorf.platform.common.Stimme;
 import ch.mvurdorf.platform.common.Stimmlage;
-import jakarta.annotation.Nullable;
-import jakarta.validation.constraints.NotNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.StringJoiner;
 
@@ -17,7 +17,7 @@ import static java.util.stream.Collectors.toList;
 
 public record NotenPdfDto(Long id,
                           String kompositionTitel,
-                          @NotNull List<NotenAssignmentDto> assignments,
+                          List<NotenAssignmentDto> assignments,
                           @Nullable Stimmlage stimmlage,
                           @Nullable Notenschluessel notenschluessel) implements Comparable<NotenPdfDto> {
 
@@ -26,10 +26,11 @@ public record NotenPdfDto(Long id,
                                                  .collect(groupingBy(NotenAssignmentDto::instrument, toList()));
 
         var joiner = new StringJoiner(", ");
-        assignmentsByInstrument.keySet().stream()
-                               .sorted()
-                               .forEach(instrument -> {
-                                   var dtos = assignmentsByInstrument.get(instrument);
+        assignmentsByInstrument.entrySet().stream()
+                               .sorted(Map.Entry.comparingByKey())
+                               .forEach(entry -> {
+                                   var instrument = entry.getKey();
+                                   var dtos = entry.getValue();
                                    if (dtos.size() > 1) {
                                        var stimmen = dtos.stream()
                                                          .map(NotenAssignmentDto::stimme)

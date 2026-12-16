@@ -17,6 +17,7 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Records;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
@@ -64,7 +65,7 @@ public class NotenService {
      * NotenPdf. Each returned group contains at least two NotenPdfs, ordered by upload (id).
      */
     public List<NotenDuplicateGroupDto> findDuplicates() {
-        record DuplicateKey(Long kompositionId, Set<NotenAssignmentDto> assignments, Stimmlage stimmlage, Notenschluessel notenschluessel) {
+        record DuplicateKey(Long kompositionId, Set<NotenAssignmentDto> assignments, @Nullable Stimmlage stimmlage, @Nullable Notenschluessel notenschluessel) {
         }
 
         return fetchNotenPdfs(trueCondition())

@@ -1,11 +1,10 @@
 package ch.mvurdorf.platform.noten;
 
-import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
 
 public record NotenDuplicateGroupDto(Long kompositionId,
-                                     @NotNull List<NotenPdfDto> notenPdfs) {
+                                     List<NotenPdfDto> notenPdfs) {
 
     public String kompositionTitel() {
         return notenPdfs.getFirst().kompositionTitel();
