@@ -17,7 +17,7 @@ import static java.util.Comparator.nullsLast;
 
 /**
  * Manages the passkeys of a user and triggers the WebAuthn ceremonies in the browser (see {@code passkey.ts}).
- * Components using this need to load the client code with {@code @JsModule("./passkey.ts")}.
+ * The client code is loaded through {@link PasskeyJs}.
  */
 @Service
 @RequiredArgsConstructor
@@ -45,7 +45,7 @@ public class PasskeyService {
     }
 
     public static PendingJavaScriptResult isSupported(Component component) {
-        return component.getElement().executeJs("return window.mvuPasskey.isSupported()");
+        return component.getElement().executeJs(PasskeyJs.class).isSupported();
     }
 
     /**
@@ -53,14 +53,14 @@ public class PasskeyService {
      */
     public static PendingJavaScriptResult login(Component component) {
         var csrfToken = csrfToken();
-        return component.getElement().executeJs("return window.mvuPasskey.login($0, $1)",
-                                                csrfToken.getHeaderName(), csrfToken.getToken());
+        return component.getElement().executeJs(PasskeyJs.class)
+                        .login(csrfToken.getHeaderName(), csrfToken.getToken());
     }
 
     public static PendingJavaScriptResult register(Component component, String label) {
         var csrfToken = csrfToken();
-        return component.getElement().executeJs("return window.mvuPasskey.register($0, $1, $2)",
-                                                csrfToken.getHeaderName(), csrfToken.getToken(), label);
+        return component.getElement().executeJs(PasskeyJs.class)
+                        .register(csrfToken.getHeaderName(), csrfToken.getToken(), label);
     }
 
     private static CsrfToken csrfToken() {
