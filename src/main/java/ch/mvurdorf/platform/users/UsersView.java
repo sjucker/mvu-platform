@@ -39,6 +39,7 @@ class UsersView extends VerticalLayout {
 
     private HorizontalLayout controls;
     private Grid<UserDto> grid;
+    @SuppressWarnings("NullAway.Init") // initialized in a method called by the constructor
     private GridListDataView<UserDto> dataView;
     private Checkbox activeUsersOnly;
 

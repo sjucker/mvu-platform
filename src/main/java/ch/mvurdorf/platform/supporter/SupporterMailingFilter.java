@@ -3,6 +3,7 @@ package ch.mvurdorf.platform.supporter;
 import ch.mvurdorf.platform.utils.DateUtil;
 import org.jooq.Condition;
 import org.jooq.impl.DSL;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -26,7 +27,7 @@ import static org.jooq.impl.DSL.selectOne;
  * @param post             whether supporters reachable by post are included
  */
 public record SupporterMailingFilter(Set<SupporterType> types,
-                                     Integer paidWithinMonths,
+                                     @Nullable Integer paidWithinMonths,
                                      boolean email,
                                      boolean post) {
 
@@ -67,11 +68,11 @@ public record SupporterMailingFilter(Set<SupporterType> types,
         return channels;
     }
 
-    public String typesAsString() {
+    public @Nullable String typesAsString() {
         return types.isEmpty() ? null : types.stream().map(Enum::name).sorted().collect(Collectors.joining(","));
     }
 
-    public static Set<SupporterType> typesFromString(String types) {
+    public static Set<SupporterType> typesFromString(@Nullable String types) {
         if (isBlank(types)) {
             return Set.of();
         }

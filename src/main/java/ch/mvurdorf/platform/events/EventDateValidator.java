@@ -1,7 +1,7 @@
 package ch.mvurdorf.platform.events;
 
-import jakarta.annotation.Nullable;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 import java.time.LocalDate;
 import java.time.LocalTime;

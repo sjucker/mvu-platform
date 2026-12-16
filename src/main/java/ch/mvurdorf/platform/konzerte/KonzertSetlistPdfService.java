@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static ch.mvurdorf.platform.utils.BigDecimalUtil.formatBigDecimal;
+import static java.util.Objects.requireNonNullElse;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 import static org.apache.pdfbox.pdmodel.common.PDRectangle.A4;
 import static org.apache.pdfbox.pdmodel.font.Standard14Fonts.FontName.HELVETICA;
@@ -36,7 +37,7 @@ public class KonzertSetlistPdfService {
         try (var document = new PDDocument();
              var out = new ByteArrayOutputStream()) {
             try (var writer = new Writer(document)) {
-                writer.text(konzert.name(), BOLD, 20, MARGIN, Color.BLACK);
+                writer.text(requireNonNullElse(konzert.name(), ""), BOLD, 20, MARGIN, Color.BLACK);
                 writer.text(konzert.dateTimeAndLocation(), REGULAR, 12, MARGIN, GREY);
                 writer.space(20);
 
@@ -70,7 +71,7 @@ public class KonzertSetlistPdfService {
 
         writer.ensureSpace(14 * 1.4f + 10 * 1.4f);
         writer.textAtCurrentLine(formatBigDecimal(entry.getMarschbuchNumber()), BOLD, 14, MARGIN);
-        writer.text(entry.getKompositionTitel(), BOLD, 14, textX, Color.BLACK);
+        writer.text(requireNonNullElse(entry.getKompositionTitel(), ""), BOLD, 14, textX, Color.BLACK);
 
         var details = new ArrayList<String>();
         if (isNotBlank(entry.getKompositionKomponist())) {

@@ -6,6 +6,7 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
 
@@ -24,7 +25,7 @@ public class KompositionDialog extends Dialog {
         this.callback = callback;
     }
 
-    public static void show(KompositionDto existingKomposition, Consumer<KompositionDto> callback) {
+    public static void show(@Nullable KompositionDto existingKomposition, Consumer<KompositionDto> callback) {
         var dialog = new KompositionDialog(callback);
         dialog.init(existingKomposition);
         dialog.setModality(STRICT);
@@ -37,7 +38,7 @@ public class KompositionDialog extends Dialog {
         show(null, callback);
     }
 
-    private void init(KompositionDto existingKomposition) {
+    private void init(@Nullable KompositionDto existingKomposition) {
         var formLayout = new FormLayout();
         var titel = new TextField("Titel");
         titel.setRequired(true);

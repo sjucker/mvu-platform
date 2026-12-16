@@ -10,6 +10,7 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextField;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
 
@@ -23,12 +24,18 @@ public class UserDialog extends Dialog {
     private final Mode mode;
     private final Consumer<UserDto> callback;
 
+    // the fields are created in init(), called right after construction
+    @SuppressWarnings("NullAway.Init")
     private EmailField email;
+    @SuppressWarnings("NullAway.Init")
     private TextField name;
+    @SuppressWarnings("NullAway.Init")
     private CheckboxGroup<Instrument> instrumentPermissions;
+    @SuppressWarnings("NullAway.Init")
     private Select<Register> register;
+    @SuppressWarnings("NullAway.Init")
     private Checkbox sendReminder;
-    private Long userId = null;
+    private @Nullable Long userId = null;
 
     private UserDialog(Mode mode, Consumer<UserDto> callback) {
         this.mode = mode;
@@ -47,7 +54,7 @@ public class UserDialog extends Dialog {
         dialog.open();
     }
 
-    private void init(UserDto user) {
+    private void init(@Nullable UserDto user) {
         setModality(STRICT);
         setCloseOnOutsideClick(false);
 

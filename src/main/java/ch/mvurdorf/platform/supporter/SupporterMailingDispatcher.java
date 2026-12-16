@@ -78,6 +78,12 @@ public class SupporterMailingDispatcher {
         log.info("sending mailing {} to {} recipients", mailingId, recipients.size());
         for (var recipient : recipients) {
             var supporter = supporters.get(recipient.getFkSupporter());
+            if (supporter == null) {
+                log.warn("supporter {} of mailing {} not found", recipient.getFkSupporter(), mailingId);
+                recipient.setError("Supporter nicht gefunden");
+                supporterMailingRecipientDao.update(recipient);
+                continue;
+            }
             try {
                 var html = SupporterMailingTemplate.personalize(mailing.getHtml(),
                                                                 supporter,

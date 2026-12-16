@@ -32,6 +32,7 @@ import static com.vaadin.flow.component.icon.VaadinIcon.MUSIC;
 import static com.vaadin.flow.component.icon.VaadinIcon.TRASH;
 import static com.vaadin.flow.component.icon.VaadinIcon.UPLOAD;
 import static com.vaadin.flow.data.value.ValueChangeMode.TIMEOUT;
+import static java.util.Objects.requireNonNull;
 import static org.vaadin.lineawesome.LineAwesomeIconUrl.MUSIC_SOLID;
 
 @PageTitle("Noten")
@@ -80,7 +81,7 @@ public class NotenView extends VerticalLayout {
         grid.setDataProvider(dataProvider);
 
         grid.addColumn(clickableIcon(UPLOAD, dto -> NotenPdfUploadDialog.show(notenPdfUploadService, dto, uploaded -> refreshItemIfNeeded(dto, uploaded)), "Noten-Upload")).setWidth("60px").setFlexGrow(0);
-        grid.addColumn(clickableIcon(MUSIC, dto -> NotenDownloadDialog.show(notenService, storageService, Set.of(), dto.id(), dto.titel(), authenticatedUser.hasWritePermission(NOTEN_GROUP)), "Noten-Download")).setWidth("60px").setFlexGrow(0);
+        grid.addColumn(clickableIcon(MUSIC, dto -> NotenDownloadDialog.show(notenService, storageService, Set.of(), requireNonNull(dto.id()), dto.titel(), authenticatedUser.hasWritePermission(NOTEN_GROUP)), "Noten-Download")).setWidth("60px").setFlexGrow(0);
         grid.addColumn(clickableIcon(EDIT, this::edit, "Bearbeiten")).setWidth("60px").setFlexGrow(0);
         if (authenticatedUser.hasWritePermission(NOTEN_GROUP)) {
             grid.addColumn(clickableIcon(TRASH, this::delete, "Löschen")).setWidth("60px").setFlexGrow(0);
@@ -101,14 +102,14 @@ public class NotenView extends VerticalLayout {
     }
 
     private void delete(KompositionDto item) {
-        var usage = kompositionService.findUsage(item.id());
+        var usage = kompositionService.findUsage(requireNonNull(item.id()));
         var message = usage.isEmpty()
                 ? "Die Komposition wird unwiderruflich gelöscht. Sicher?"
                 : "Zusammen mit der Komposition wird unwiderruflich gelöscht: %s. Sicher?".formatted(usage.description());
         new ConfirmDialog("%s löschen?".formatted(item.label()), message,
                           "Löschen",
                           _ -> {
-                              kompositionService.delete(item.id());
+                              kompositionService.delete(requireNonNull(item.id()));
                               grid.deselect(item);
                               dataProvider.refreshAll();
                           },

@@ -2,10 +2,11 @@ package ch.mvurdorf.platform.users;
 
 import ch.mvurdorf.platform.common.Instrument;
 import ch.mvurdorf.platform.common.Register;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Set;
 
-public record UserDto(Long id,
+public record UserDto(@Nullable Long id,
                       String email,
                       String name,
                       boolean active,
