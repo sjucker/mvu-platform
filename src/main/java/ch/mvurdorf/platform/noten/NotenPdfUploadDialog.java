@@ -28,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.pdfbox.Loader;
+import org.jspecify.annotations.Nullable;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
@@ -50,6 +51,7 @@ import static com.vaadin.flow.component.icon.VaadinIcon.CHEVRON_CIRCLE_RIGHT;
 import static com.vaadin.flow.component.icon.VaadinIcon.PLUS;
 import static com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment.END;
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.util.Objects.requireNonNull;
 import static lombok.AccessLevel.PRIVATE;
 import static org.apache.commons.lang3.math.NumberUtils.toInt;
 
@@ -62,12 +64,18 @@ public class NotenPdfUploadDialog extends Dialog {
 
     private boolean pdfUploaded = false;
     private int pageCount = 0;
+    // the components are created in init(), called right after construction
+    @SuppressWarnings("NullAway.Init")
     private PdfViewer pdfViewer;
+    @SuppressWarnings("NullAway.Init")
     private Scroller scroller;
+    @SuppressWarnings("NullAway.Init")
     private NotenPdfAssignmentContainer notenPdfAssignmentContainer;
+    @SuppressWarnings("NullAway.Init")
     private Button save;
+    @SuppressWarnings("NullAway.Init")
     private Upload csvUpload;
-    private byte[] uploadedFile;
+    private byte @Nullable [] uploadedFile;
 
     public static void show(NotenPdfUploadService notenPdfUploadService, KompositionDto komposition,
                             Consumer<Boolean> uploadedCallback) {
@@ -151,9 +159,9 @@ public class NotenPdfUploadDialog extends Dialog {
                 save.setEnabled(true);
             } else {
                 try {
-                    notenPdfUploadService.upload(komposition.id(),
+                    notenPdfUploadService.upload(requireNonNull(komposition.id()),
                                                  assignments,
-                                                 uploadedFile);
+                                                 requireNonNull(uploadedFile));
                     Notification.show("Noten erfolgreich hochgeladen!");
                     close(true);
                 } catch (Exception e) {
@@ -181,7 +189,7 @@ public class NotenPdfUploadDialog extends Dialog {
                 }
 
                 record CsvRow(Set<Instrument> instruments, Set<Stimme> stimmen, String pages,
-                              Stimmlage stimmlage, Notenschluessel notenschluessel) {}
+                              @Nullable Stimmlage stimmlage, @Nullable Notenschluessel notenschluessel) {}
 
                 var errors = new ArrayList<String>();
                 var rows = new ArrayList<CsvRow>();
@@ -272,7 +280,7 @@ public class NotenPdfUploadDialog extends Dialog {
     }
 
     private int getPdfPageCount() {
-        try (var pdDocument = Loader.loadPDF(uploadedFile)) {
+        try (var pdDocument = Loader.loadPDF(requireNonNull(uploadedFile))) {
             return pdDocument.getNumberOfPages();
         } catch (IOException _) {
             return 0;
@@ -327,7 +335,7 @@ public class NotenPdfUploadDialog extends Dialog {
         }
 
         public void addFromCsv(Set<Instrument> instruments, Set<Stimme> stimmen, String pages,
-                               Stimmlage stimmlage, Notenschluessel notenschluessel) {
+                               @Nullable Stimmlage stimmlage, @Nullable Notenschluessel notenschluessel) {
             var notenPdfAssignment = new NotenPdfAssignment(pages, instruments, stimmen, stimmlage, notenschluessel, jumpToPage);
             assignments.add(notenPdfAssignment);
             getContent().addComponentAtIndex(assignments.size() - 1, notenPdfAssignment);
@@ -355,8 +363,8 @@ public class NotenPdfUploadDialog extends Dialog {
         public NotenPdfAssignment(String pagesValue,
                                   Set<Instrument> instrumenteValue,
                                   Set<Stimme> stimmenValue,
-                                  Stimmlage stimmlageValue,
-                                  Notenschluessel notenschluesselValue,
+                                  @Nullable Stimmlage stimmlageValue,
+                                  @Nullable Notenschluessel notenschluesselValue,
                                   Consumer<Integer> jumpToPage) {
             notenschluessel = new Select<>();
             notenschluessel.setEmptySelectionAllowed(true);

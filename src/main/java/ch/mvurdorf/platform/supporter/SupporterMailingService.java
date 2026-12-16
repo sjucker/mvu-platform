@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
@@ -106,7 +107,7 @@ public class SupporterMailingService {
      *
      * @return the id of the mailing
      */
-    public Long save(Long id, String subject, String mjml, SupporterMailingFilter filter, String user) {
+    public Long save(@Nullable Long id, String subject, String mjml, SupporterMailingFilter filter, String user) {
         if (id == null) {
             var mailing = new SupporterMailing();
             apply(mailing, subject, mjml, filter);
@@ -139,7 +140,7 @@ public class SupporterMailingService {
     /**
      * Sets (or removes, if null) the attachment of a draft. The attachment is only sent by email, not added to letters.
      */
-    public void updateAttachment(Long id, MailAttachment attachment) {
+    public void updateAttachment(Long id, @Nullable MailAttachment attachment) {
         var mailing = supporterMailingDao.findOptionalById(id).orElseThrow();
         if (mailing.getSentAt() != null) {
             throw new IllegalStateException("mailing %s has already been sent".formatted(id));

@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import static java.util.Objects.requireNonNull;
+
 @Slf4j
 @RestController
 @RequiredArgsConstructor
@@ -23,7 +25,7 @@ public class SecuredMessagingEndpoint {
                                             @RequestBody TokenUpdateDto body) {
         log.info("PUT /api/secured/messaging");
 
-        messagingService.updateToken(jwt.getClaimAsString("email"), body.token());
+        messagingService.updateToken(requireNonNull(jwt.getClaimAsString("email")), body.token());
         return ResponseEntity.ok().build();
     }
 

@@ -1,12 +1,17 @@
 package ch.mvurdorf.platform;
 
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.library.DependencyRules;
 import com.tngtech.archunit.library.GeneralCodingRules;
 import com.tngtech.archunit.library.ProxyRules;
 import org.jooq.ResultQuery;
+import org.jspecify.annotations.NullMarked;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +23,7 @@ import static com.tngtech.archunit.core.domain.JavaAccess.Predicates.target;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo;
 import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.name;
 import static com.tngtech.archunit.core.domain.properties.HasOwner.Predicates.With.owner;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 @AnalyzeClasses(packages = "ch.mvurdorf.platform")
@@ -69,5 +75,35 @@ public class ArchUnitTest {
     @ArchTest
     public static final ArchRule no_self_invocation_of_async = noClasses().that().resideOutsideOfPackage(JOOQ_PACKAGE)
                                                                           .should(ProxyRules.directly_call_other_methods_declared_in_the_same_class_that_are_annotated_with(Async.class));
+
+    // null safety: packages are @NullMarked, nullable types are marked with org.jspecify.annotations.Nullable only
+    @ArchTest
+    public static final ArchRule only_jspecify_nullable = noClasses().that().resideOutsideOfPackage(JOOQ_PACKAGE)
+                                                                     .should().dependOnClassesThat().haveFullyQualifiedName("jakarta.validation.constraints.NotNull")
+                                                                     .orShould().dependOnClassesThat().haveFullyQualifiedName("jakarta.annotation.Nullable")
+                                                                     .orShould().dependOnClassesThat().haveFullyQualifiedName("jakarta.annotation.Nonnull")
+                                                                     .orShould().dependOnClassesThat().haveFullyQualifiedName("javax.annotation.Nullable")
+                                                                     .orShould().dependOnClassesThat().haveFullyQualifiedName("javax.annotation.Nonnull")
+                                                                     .orShould().dependOnClassesThat().haveFullyQualifiedName("org.springframework.lang.Nullable")
+                                                                     .orShould().dependOnClassesThat().haveFullyQualifiedName("org.springframework.lang.NonNull")
+                                                                     .orShould().dependOnClassesThat().haveFullyQualifiedName("lombok.NonNull")
+                                                                     .orShould().dependOnClassesThat().haveFullyQualifiedName("org.jspecify.annotations.NonNull")
+                                                                     .orShould().dependOnClassesThat().resideInAnyPackage("org.jetbrains.annotations..", "edu.umd.cs.findbugs.annotations..", "androidx.annotation..")
+                                                                     .because("only org.jspecify.annotations.Nullable is used; everything else is non-null by @NullMarked");
+
+    @ArchTest
+    public static final ArchRule packages_are_null_marked = classes().that().resideOutsideOfPackage(JOOQ_PACKAGE)
+                                                                     .should(resideInNullMarkedPackage());
+
+    private static ArchCondition<JavaClass> resideInNullMarkedPackage() {
+        return new ArchCondition<>("reside in a package annotated with @NullMarked (package-info.java)") {
+            @Override
+            public void check(JavaClass javaClass, ConditionEvents events) {
+                var nullMarked = javaClass.getPackage().isAnnotatedWith(NullMarked.class);
+                events.add(new SimpleConditionEvent(javaClass, nullMarked,
+                                                    "%s resides in package %s, which is not @NullMarked".formatted(javaClass.getName(), javaClass.getPackageName())));
+            }
+        };
+    }
 
 }

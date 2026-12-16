@@ -17,6 +17,7 @@ import com.vaadin.flow.data.renderer.TextRenderer;
 import com.vaadin.flow.server.streams.DownloadHandler;
 import com.vaadin.flow.server.streams.DownloadResponse;
 import com.vaadin.flow.theme.lumo.LumoUtility.IconSize;
+import org.jspecify.annotations.Nullable;
 
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
@@ -35,15 +36,15 @@ public final class RendererUtil {
     private RendererUtil() {
     }
 
-    public static <T> LocalDateRenderer<T> dateRenderer(Function<T, LocalDate> getter) {
+    public static <T> LocalDateRenderer<T> dateRenderer(Function<T, @Nullable LocalDate> getter) {
         return new LocalDateRenderer<>(getter::apply, "dd.MM.yyyy");
     }
 
-    public static <T> LocalDateTimeRenderer<T> dateTimeRenderer(Function<T, LocalDateTime> getter) {
+    public static <T> LocalDateTimeRenderer<T> dateTimeRenderer(Function<T, @Nullable LocalDateTime> getter) {
         return new LocalDateTimeRenderer<>(getter::apply, "dd.MM.yyyy HH:mm");
     }
 
-    public static <T> LocalTimeRenderer<T> timeRenderer(Function<T, LocalTime> getter) {
+    public static <T> LocalTimeRenderer<T> timeRenderer(Function<T, @Nullable LocalTime> getter) {
         return new LocalTimeRenderer<>(getter::apply);
     }
 
@@ -96,7 +97,7 @@ public final class RendererUtil {
     }
 
     public static <T> ComponentRenderer<HtmlContainer, T> externalLink(VaadinIcon vaadinIcon,
-                                                                       Function<T, String> urlGetter,
+                                                                       Function<T, @Nullable String> urlGetter,
                                                                        String tooltipText) {
         return new ComponentRenderer<>(dto -> {
             if (isNotBlank(urlGetter.apply(dto))) {
@@ -112,7 +113,7 @@ public final class RendererUtil {
         });
     }
 
-    public static <T> TextRenderer<T> repertoireNumber(Function<T, BigDecimal> getter) {
+    public static <T> TextRenderer<T> repertoireNumber(Function<T, @Nullable BigDecimal> getter) {
         return new TextRenderer<>(dto -> BigDecimalUtil.formatBigDecimal(getter.apply(dto)));
     }
 
@@ -125,7 +126,7 @@ public final class RendererUtil {
     }
 
     public static <T> ComponentRenderer<Component, T> iconPopover(VaadinIcon vaadinIcon,
-                                                                  Function<T, String> getter) {
+                                                                  Function<T, @Nullable String> getter) {
         return new ComponentRenderer<>(dto -> {
             var text = getter.apply(dto);
             if (isNotBlank(text)) {

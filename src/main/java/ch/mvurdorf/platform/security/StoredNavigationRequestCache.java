@@ -3,6 +3,7 @@ package ch.mvurdorf.platform.security;
 import com.vaadin.flow.server.auth.NavigationAccessControl;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.security.web.savedrequest.RequestCache;
 import org.springframework.security.web.savedrequest.SavedRequest;
@@ -27,7 +28,7 @@ class StoredNavigationRequestCache implements RequestCache {
     }
 
     @Override
-    public SavedRequest getRequest(HttpServletRequest request, HttpServletResponse response) {
+    public @Nullable SavedRequest getRequest(HttpServletRequest request, HttpServletResponse response) {
         var session = request.getSession(false);
         if (session != null && session.getAttribute(ATTRIBUTE) instanceof String redirectUrl) {
             return new SimpleSavedRequest(redirectUrl);
@@ -36,7 +37,7 @@ class StoredNavigationRequestCache implements RequestCache {
     }
 
     @Override
-    public HttpServletRequest getMatchingRequest(HttpServletRequest request, HttpServletResponse response) {
+    public @Nullable HttpServletRequest getMatchingRequest(HttpServletRequest request, HttpServletResponse response) {
         return delegate.getMatchingRequest(request, response);
     }
 

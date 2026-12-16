@@ -24,8 +24,8 @@ import com.vaadin.flow.theme.lumo.LumoUtility.FontSize;
 import com.vaadin.flow.theme.lumo.LumoUtility.FontWeight;
 import com.vaadin.flow.theme.lumo.LumoUtility.Margin;
 import com.vaadin.flow.theme.lumo.LumoUtility.Padding;
-import jakarta.annotation.Nullable;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.info.BuildProperties;
 
 import static com.vaadin.flow.component.button.ButtonVariant.LUMO_SMALL;
@@ -38,7 +38,7 @@ import static org.vaadin.lineawesome.LineAwesomeIconUrl.FINGERPRINT_SOLID;
 @AnonymousAllowed
 public class MainLayout extends AppLayout implements AfterNavigationObserver {
 
-    private final BuildProperties buildProperties;
+    private final @Nullable BuildProperties buildProperties;
     private final AuthenticatedUser authenticatedUser;
 
     private H1 viewTitle;

@@ -11,7 +11,6 @@ import ch.mvurdorf.platform.utils.DateUtil;
 import ch.mvurdorf.platform.utils.FormatUtil;
 import com.vaadin.flow.data.provider.ConfigurableFilterDataProvider;
 import com.vaadin.flow.data.provider.DataProvider;
-import jakarta.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -19,6 +18,7 @@ import org.apache.commons.lang3.Strings;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,6 +46,7 @@ import static ch.mvurdorf.platform.utils.FormatUtil.formatTime;
 import static java.time.format.TextStyle.FULL_STANDALONE;
 import static java.time.format.TextStyle.SHORT_STANDALONE;
 import static java.util.Locale.GERMAN;
+import static java.util.Objects.requireNonNull;
 import static java.util.Optional.ofNullable;
 import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.toMap;
@@ -124,7 +125,7 @@ public class EventsService {
                                   condition);
     }
 
-    private static Condition filterCondition(String filter) {
+    private static Condition filterCondition(@Nullable String filter) {
         if (StringUtils.isBlank(filter)) {
             return DSL.trueCondition();
         }
@@ -153,7 +154,7 @@ public class EventsService {
                          event.getLocation(),
                          event.getInterna(),
                          event.getLiterature(),
-                         event.getType().name(),
+                         requireNonNull(event.getType()).name(),
                          event.isRelevantForAbsenz(),
                          event.isRelevantForWebsite(),
                          null, null, null, null, null, null,

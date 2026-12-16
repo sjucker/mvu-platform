@@ -96,6 +96,19 @@ Each feature package typically contains:
 - **Close jOOQ streams** — never use jOOQ `.stream()` without explicit closing
 - **No deprecated API usage**
 
+### Null Safety (JSpecify + NullAway)
+
+- Every package under `ch.mvurdorf.platform` (except generated `jooq/`) has a `package-info.java` with
+  `@NullMarked`, so types are non-null by default. **A new package needs its own `package-info.java`.**
+- Mark what can be null with `org.jspecify.annotations.Nullable`, written in type-use position:
+  `private @Nullable String x;`, `Function<T, @Nullable String>`, `byte @Nullable [] data`. No other
+  nullness annotation is allowed (no `@NotNull`, `@NonNull`, `@Nonnull`, jakarta/javax/Spring/JetBrains/Lombok variants).
+  ArchUnit enforces this and that every package (main and test) has a `@NullMarked` `package-info.java`.
+- NullAway runs as an Error Prone plugin in `maven-compiler-plugin` and **fails the build** on nullness errors.
+  It checks main code only, not tests. Error Prone needs the `--add-exports` lines in `.mvn/jvm.config`.
+- For Vaadin fields set in an `init()` method instead of the constructor, use
+  `@SuppressWarnings("NullAway.Init")` with a comment saying where they are set.
+
 ### Database
 
 - Flyway migrations in `src/main/resources/db/migration/` (V1–V33+)

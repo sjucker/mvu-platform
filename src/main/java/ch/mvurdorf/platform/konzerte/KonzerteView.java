@@ -101,7 +101,7 @@ public class KonzerteView extends VerticalLayout {
     }
 
     private void delete(KonzertDto dto) {
-        if (dto.datum().isBefore(today())) {
+        if (dto.datum() != null && dto.datum().isBefore(today())) {
             Notification.show("Vergangene Konzerte können nicht gelöscht werden.");
         } else {
             new ConfirmDialog("%s löschen?".formatted(dto.name()), "Sicher?",
