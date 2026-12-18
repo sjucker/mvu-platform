@@ -128,11 +128,12 @@ public class VoucherScanView extends VerticalLayout {
         }
         switch (redemption.status()) {
             case ALREADY_REDEEMED -> result.add(new Paragraph("Eingelöst am %s von %s".formatted(formatDateTime(redemption.redeemedAt()),
-                                                                                                   requireNonNullElse(redemption.redeemedBy(), "-"))));
+                                                                                                 requireNonNullElse(redemption.redeemedBy(), "-"))));
             case EXPIRED -> result.add(new Paragraph("Gültig bis " + formatDate(redemption.validUntil())));
             case NOT_ELIGIBLE -> result.add(new Paragraph("Der Supporter hat in der geforderten Zeit nicht bezahlt."));
             case INVALID -> result.add(new Paragraph("Der QR-Code ist kein gültiger Gutschein."));
-            case REDEEMED -> { }
+            case REDEEMED -> {
+            }
         }
         finishResult();
     }

@@ -14,7 +14,9 @@ import java.util.stream.IntStream;
 @RequiredArgsConstructor
 public class SupporterExcelService {
 
-    /** Last column; all columns before it are auto-sized, the (long) note gets a fixed width. */
+    /**
+     * Last column; all columns before it are auto-sized, the (long) note gets a fixed width.
+     */
     private static final int NOTIZ_COL = 10;
 
     private final SupporterService supporterService;

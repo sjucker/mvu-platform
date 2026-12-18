@@ -20,7 +20,7 @@ async function start(video: HTMLVideoElement, host: ScannerHost): Promise<void> 
       instance.stop();
       host.$server.onQrCode(result.data);
     },
-    { preferredCamera: 'environment', highlightScanRegion: true, maxScansPerSecond: 5, returnDetailedScanResult: true },
+    { preferredCamera: 'environment', highlightScanRegion: true, maxScansPerSecond: 5, returnDetailedScanResult: true }
   );
   scanner = instance;
   scannerHost = host;
