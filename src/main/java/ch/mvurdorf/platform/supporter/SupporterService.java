@@ -110,7 +110,9 @@ public class SupporterService {
                                              SUPPORTER_VOUCHER.VALID_UNTIL,
                                              SUPPORTER_VOUCHER.REDEEMED_AT,
                                              SUPPORTER_VOUCHER.REDEEMED_BY,
-                                             SUPPORTER_VOUCHER.PAID_WITHIN_MONTHS)
+                                             SUPPORTER_VOUCHER.PAID_WITHIN_MONTHS,
+                                             SUPPORTER_VOUCHER.CODE_PREFIX,
+                                             SUPPORTER_VOUCHER.TYPE.convertFrom(SupporterType::valueOf))
                                               .from(SUPPORTER_VOUCHER)
                                               .where(SUPPORTER_VOUCHER.FK_SUPPORTER.eq(SUPPORTER.ID))
                                               .orderBy(SUPPORTER_VOUCHER.VALID_UNTIL.desc())

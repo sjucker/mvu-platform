@@ -38,7 +38,7 @@ class SupporterDtoTest {
     }
 
     private static SupporterVoucherDto voucher(String code, LocalDate validUntil, Integer paidWithinMonths) {
-        return new SupporterVoucherDto(code, code, validUntil, null, null, paidWithinMonths);
+        return new SupporterVoucherDto(code, code, validUntil, null, null, paidWithinMonths, code.split("-")[0], SupporterType.GOENNER);
     }
 
     private static SupporterDto supporter(List<LocalDate> payments) {

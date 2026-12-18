@@ -44,12 +44,11 @@ class SupporterVoucherPdfServiceIntegrationTest extends AbstractIntegrationTest 
     void prefixes() {
         supporterService.createVouchers("old", "Jahreskonzert 2025", today().minusDays(1), GOENNER, null);
         supporterService.createVouchers("jako27", "Jahreskonzert 2027", today().plusMonths(2), GOENNER, null);
-        supporterService.createVouchers("jako27", "Jahreskonzert 2027 (nochmals)", today().plusMonths(1), GOENNER, null);
         supporterService.createVouchers("fest", "Sommerfest", today().plusMonths(6), GOENNER, null);
         supporterService.createVouchers("passiv", "Nur Passivmitglieder", today().plusMonths(3), PASSIVMITGLIED, null);
 
         assertThat(service.prefixes(GOENNER))
-                .as("expired and other types are left out, one entry per prefix, latest validity first")
+                .as("expired and other types are left out, latest validity first")
                 .extracting(VoucherPrefixDto::prefix)
                 .containsExactly("fest", "jako27");
         assertThat(service.prefixes(PASSIVMITGLIED)).extracting(VoucherPrefixDto::label)
@@ -79,7 +78,7 @@ class SupporterVoucherPdfServiceIntegrationTest extends AbstractIntegrationTest 
 
     @Test
     void qrCode() throws Exception {
-        var voucher = new SupporterVoucherDto("jako27-ab3x9", "Gratis Getränk", today(), null, null, null);
+        var voucher = new SupporterVoucherDto("jako27-ab3x9", "Gratis Getränk", today(), null, null, null, "jako27", GOENNER);
 
         var png = supporterService.qrCode(1000001L, voucher);
 

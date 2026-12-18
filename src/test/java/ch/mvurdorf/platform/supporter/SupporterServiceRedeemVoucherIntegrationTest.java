@@ -115,6 +115,8 @@ class SupporterServiceRedeemVoucherIntegrationTest extends AbstractIntegrationTe
                .set(SUPPORTER_VOUCHER.DESCRIPTION, "Gratis Getränk")
                .set(SUPPORTER_VOUCHER.VALID_UNTIL, validUntil)
                .set(SUPPORTER_VOUCHER.PAID_WITHIN_MONTHS, paidWithinMonths)
+               .set(SUPPORTER_VOUCHER.CODE_PREFIX, code.substring(0, code.indexOf('-')))
+               .set(SUPPORTER_VOUCHER.TYPE, SupporterType.PASSIVMITGLIED.name())
                .execute();
     }
 
