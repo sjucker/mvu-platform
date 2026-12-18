@@ -37,6 +37,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -162,7 +163,7 @@ public class Supporter extends TableImpl<SupporterRecord> {
     }
 
     private Supporter(Name alias, Table<SupporterRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -215,7 +216,7 @@ public class Supporter extends TableImpl<SupporterRecord> {
 
         @Override
         public SupporterPath as(Table<?> alias) {
-            return new SupporterPath(alias.getQualifiedName(), this);
+            return new SupporterPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -290,7 +291,7 @@ public class Supporter extends TableImpl<SupporterRecord> {
 
     @Override
     public Supporter as(Table<?> alias) {
-        return new Supporter(alias.getQualifiedName(), this);
+        return new Supporter(alias.getUnqualifiedName(), this);
     }
 
     /**

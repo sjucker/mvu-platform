@@ -35,6 +35,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -85,7 +86,7 @@ public class RepertoireEntry extends TableImpl<RepertoireEntryRecord> {
     }
 
     private RepertoireEntry(Name alias, Table<RepertoireEntryRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -138,7 +139,7 @@ public class RepertoireEntry extends TableImpl<RepertoireEntryRecord> {
 
         @Override
         public RepertoireEntryPath as(Table<?> alias) {
-            return new RepertoireEntryPath(alias.getQualifiedName(), this);
+            return new RepertoireEntryPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -198,7 +199,7 @@ public class RepertoireEntry extends TableImpl<RepertoireEntryRecord> {
 
     @Override
     public RepertoireEntry as(Table<?> alias) {
-        return new RepertoireEntry(alias.getQualifiedName(), this);
+        return new RepertoireEntry(alias.getUnqualifiedName(), this);
     }
 
     /**
