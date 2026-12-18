@@ -22,11 +22,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SupporterPortalViewTest extends BrowserlessTest {
 
     private static final SupporterVoucherDto OPEN = new SupporterVoucherDto("jako27-abc", "Jahreskonzert", LocalDate.of(2099, 12, 31),
-                                                                            null, null, null);
+                                                                            null, null, null, "jako27", SupporterType.GOENNER);
     private static final SupporterVoucherDto REDEEMED = new SupporterVoucherDto("fest-xyz", "Sommerfest", LocalDate.of(2099, 6, 30),
-                                                                                LocalDateTime.of(2026, 6, 1, 18, 0), "Kasse", null);
+                                                                                LocalDateTime.of(2026, 6, 1, 18, 0), "Kasse", null, "fest", SupporterType.GOENNER);
     private static final SupporterVoucherDto EXPIRED = new SupporterVoucherDto("alt-123", "Abgelaufen", LocalDate.of(2000, 1, 1),
-                                                                               null, null, null);
+                                                                               null, null, null, "alt", SupporterType.GOENNER);
 
     private SupporterDto supporter;
 

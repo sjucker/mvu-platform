@@ -16,9 +16,12 @@ import java.util.List;
 import java.util.Optional;
 
 import static ch.mvurdorf.platform.jooq.Tables.SUPPORTER;
+import static ch.mvurdorf.platform.jooq.Tables.SUPPORTER_VOUCHER;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.nullsLast;
 import static java.util.Locale.GERMAN;
+import static org.jooq.impl.DSL.exists;
+import static org.jooq.impl.DSL.selectOne;
 
 /**
  * Renders the vouchers of supporters into a printable A4 PDF (2 vouchers per row, with cut lines), for supporters
@@ -62,13 +65,18 @@ public class SupporterVoucherPdfService {
     }
 
     /**
-     * @param prefix           the code-prefix of the vouchers (as entered when they were created)
+     * @param prefix           the code-prefix of the vouchers (as entered when they were created); together with the
+     *                         type it identifies the voucher group
      * @param paidWithinMonths only supporters with a payment in the last n months (null = no restriction)
      * @param postOnly         only supporters who want to be contacted by post
      * @return the PDF, empty if no voucher matches
      */
     public Optional<byte[]> export(String prefix, SupporterType type, Integer paidWithinMonths, boolean postOnly) {
-        var supporters = supporterService.fetchAll(SUPPORTER.TYPE.eq(type.name()));
+        // the voucher group is stored on each voucher, so supporters who changed their type keep their vouchers
+        var supporters = supporterService.fetchAll(exists(selectOne().from(SUPPORTER_VOUCHER)
+                                                                     .where(SUPPORTER_VOUCHER.FK_SUPPORTER.eq(SUPPORTER.ID))
+                                                                     .and(SUPPORTER_VOUCHER.CODE_PREFIX.equalIgnoreCase(prefix.strip()))
+                                                                     .and(SUPPORTER_VOUCHER.TYPE.eq(type.name()))));
         var entries = select(supporters, prefix, type, paidWithinMonths, postOnly, DateUtil.today());
         if (entries.isEmpty()) {
             return Optional.empty();
@@ -77,13 +85,13 @@ public class SupporterVoucherPdfService {
     }
 
     /**
-     * @return the unredeemed and still valid vouchers with the given prefix of the matching supporters, sorted by name
+     * @return the unredeemed and still valid vouchers of the group (prefix and type) of the matching supporters, sorted
+     * by name
      */
     static List<Entry> select(List<SupporterDto> supporters, String prefix, SupporterType type, Integer paidWithinMonths,
                               boolean postOnly, LocalDate today) {
-        var codePrefix = prefix.strip() + "-";
+        var codePrefix = prefix.strip();
         return supporters.stream()
-                         .filter(supporter -> supporter.type() == type)
                          .filter(supporter -> !postOnly || supporter.kommunikationPost())
                          .filter(supporter -> paidWithinMonths == null
                                  || supporter.lastPayment()
@@ -92,7 +100,8 @@ public class SupporterVoucherPdfService {
                          .sorted(comparing(SupporterDto::nachname, nullsLast(NAME_ORDER))
                                          .thenComparing(SupporterDto::vorname, nullsLast(NAME_ORDER)))
                          .flatMap(supporter -> supporter.vouchers().stream()
-                                                        .filter(voucher -> voucher.code().startsWith(codePrefix))
+                                                        .filter(voucher -> voucher.type() == type)
+                                                        .filter(voucher -> codePrefix.equalsIgnoreCase(voucher.codePrefix()))
                                                         .filter(voucher -> voucher.redeemedAt() == null)
                                                         .filter(voucher -> voucher.validUntil() == null || !today.isAfter(voucher.validUntil()))
                                                         .map(voucher -> new Entry(supporter, voucher)))
@@ -125,7 +134,7 @@ public class SupporterVoucherPdfService {
         card.appendElement("td").addClass("qr")
             .appendElement("img").attr("src", qrCodeService.dataUri(SupporterService.voucherQrText(supporter.externalId(), voucher.code())));
         var info = card.appendElement("td").addClass("info");
-        info.appendElement("div").addClass("type").text(supporter.type().getDescription().toUpperCase(GERMAN));
+        info.appendElement("div").addClass("type").text(voucher.type().getDescription().toUpperCase(GERMAN));
         info.appendElement("div").addClass("name").text(supporter.fullName());
         info.appendElement("div").addClass("description").text(voucher.description());
         info.appendElement("div").addClass("code").text(voucher.code());
