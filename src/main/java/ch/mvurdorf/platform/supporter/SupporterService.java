@@ -27,7 +27,6 @@ import javax.imageio.stream.MemoryCacheImageOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.LocalDate;
-import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
@@ -44,6 +43,7 @@ import static java.util.Locale.ROOT;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.math.NumberUtils.toLong;
 import static org.jooq.Records.mapping;
+import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.multiset;
 import static org.jooq.impl.DSL.select;
 
@@ -300,16 +300,13 @@ public class SupporterService {
      * prefix)
      */
     public List<VoucherPrefixDto> voucherPrefixes(SupporterType type) {
-        var seen = new HashSet<String>();
-        return jooqDsl.select(VOUCHER.CODE_PREFIX, VOUCHER.DESCRIPTION)
+        return jooqDsl.select(VOUCHER.CODE_PREFIX, max(VOUCHER.DESCRIPTION))
                       .from(VOUCHER)
                       .where(VOUCHER.TYPE.eq(type.name()))
                       .and(VOUCHER.VALID_UNTIL.ge(DateUtil.today()))
-                      .orderBy(VOUCHER.VALID_UNTIL.desc(), VOUCHER.ID.desc())
-                      .fetch(mapping(VoucherPrefixDto::new))
-                      .stream()
-                      .filter(prefix -> seen.add(prefix.prefix()))
-                      .toList();
+                      .groupBy(VOUCHER.CODE_PREFIX)
+                      .orderBy(max(VOUCHER.VALID_UNTIL).desc(), VOUCHER.CODE_PREFIX)
+                      .fetch(mapping(VoucherPrefixDto::new));
     }
 
     /**
