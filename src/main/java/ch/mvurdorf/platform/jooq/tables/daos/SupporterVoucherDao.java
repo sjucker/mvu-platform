@@ -178,4 +178,34 @@ public class SupporterVoucherDao extends AbstractSpringDAOImpl<SupporterVoucherR
     public List<ch.mvurdorf.platform.jooq.tables.pojos.SupporterVoucher> fetchByPaidWithinMonths(Integer... values) {
         return fetch(SupporterVoucher.SUPPORTER_VOUCHER.PAID_WITHIN_MONTHS, values);
     }
+
+    /**
+     * Fetch records that have <code>code_prefix BETWEEN lowerInclusive AND
+     * upperInclusive</code>
+     */
+    public List<ch.mvurdorf.platform.jooq.tables.pojos.SupporterVoucher> fetchRangeOfCodePrefix(String lowerInclusive, String upperInclusive) {
+        return fetchRange(SupporterVoucher.SUPPORTER_VOUCHER.CODE_PREFIX, lowerInclusive, upperInclusive);
+    }
+
+    /**
+     * Fetch records that have <code>code_prefix IN (values)</code>
+     */
+    public List<ch.mvurdorf.platform.jooq.tables.pojos.SupporterVoucher> fetchByCodePrefix(String... values) {
+        return fetch(SupporterVoucher.SUPPORTER_VOUCHER.CODE_PREFIX, values);
+    }
+
+    /**
+     * Fetch records that have <code>type BETWEEN lowerInclusive AND
+     * upperInclusive</code>
+     */
+    public List<ch.mvurdorf.platform.jooq.tables.pojos.SupporterVoucher> fetchRangeOfType(String lowerInclusive, String upperInclusive) {
+        return fetchRange(SupporterVoucher.SUPPORTER_VOUCHER.TYPE, lowerInclusive, upperInclusive);
+    }
+
+    /**
+     * Fetch records that have <code>type IN (values)</code>
+     */
+    public List<ch.mvurdorf.platform.jooq.tables.pojos.SupporterVoucher> fetchByType(String... values) {
+        return fetch(SupporterVoucher.SUPPORTER_VOUCHER.TYPE, values);
+    }
 }
