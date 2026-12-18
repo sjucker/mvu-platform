@@ -22,13 +22,18 @@ public class VouchersDialog extends Dialog {
     }
 
     public static void show(SupporterService service, BooleanConsumer callback) {
-        var dialog = new VouchersDialog(service);
-        dialog.init(callback);
+        var dialog = create(service, callback);
         dialog.setModality(STRICT);
         dialog.setResizable(true);
         dialog.setCloseOnOutsideClick(false);
         dialog.setMinWidth("66%");
         dialog.open();
+    }
+
+    static VouchersDialog create(SupporterService service, BooleanConsumer callback) {
+        var dialog = new VouchersDialog(service);
+        dialog.init(callback);
+        return dialog;
     }
 
     private void init(BooleanConsumer callback) {
@@ -41,6 +46,14 @@ public class VouchersDialog extends Dialog {
         formLayout.add(type);
 
         var prefix = new TextField("Code-Prefix");
+        prefix.setRequiredIndicatorVisible(true);
+        prefix.setManualValidation(true);
+        prefix.addValueChangeListener(_ -> validatePrefix(prefix, type.getValue()));
+        type.addValueChangeListener(_ -> {
+            if (!prefix.isEmpty()) {
+                validatePrefix(prefix, type.getValue());
+            }
+        });
         formLayout.add(prefix);
         var description = new TextField("Beschreibung");
         formLayout.add(description);
@@ -55,15 +68,29 @@ public class VouchersDialog extends Dialog {
 
         getFooter().add(new Button("Abbrechen", _ -> close()));
         getFooter().add(primaryButton("Speichern", () -> {
-            if (paidWithinMonths.isInvalid()) {
+            if (!validatePrefix(prefix, type.getValue()) || paidWithinMonths.isInvalid()) {
                 return;
             }
-            service.createVouchers(prefix.getValue(), description.getValue(), validUntil.getValue(), type.getValue(),
+            service.createVouchers(prefix.getValue().strip(), description.getValue(), validUntil.getValue(), type.getValue(),
                                    paidWithinMonths.getValue());
             callback.accept(true);
             close();
         }));
 
         add(formLayout);
+    }
+
+    private boolean validatePrefix(TextField prefix, SupporterType type) {
+        var value = prefix.getValue().strip();
+        if (value.isEmpty()) {
+            prefix.setErrorMessage("Code-Prefix eingeben");
+            prefix.setInvalid(true);
+        } else if (service.voucherPrefixExists(value, type)) {
+            prefix.setErrorMessage("Code-Prefix wird für %s bereits verwendet".formatted(type.getDescription()));
+            prefix.setInvalid(true);
+        } else {
+            prefix.setInvalid(false);
+        }
+        return !prefix.isInvalid();
     }
 }

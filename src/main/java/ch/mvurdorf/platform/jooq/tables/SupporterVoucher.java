@@ -100,6 +100,16 @@ public class SupporterVoucher extends TableImpl<SupporterVoucherRecord> {
      */
     public final TableField<SupporterVoucherRecord, Integer> PAID_WITHIN_MONTHS = createField(DSL.name("paid_within_months"), SQLDataType.INTEGER, this, "");
 
+    /**
+     * The column <code>public.supporter_voucher.code_prefix</code>.
+     */
+    public final TableField<SupporterVoucherRecord, String> CODE_PREFIX = createField(DSL.name("code_prefix"), SQLDataType.VARCHAR(255).nullable(false), this, "");
+
+    /**
+     * The column <code>public.supporter_voucher.type</code>.
+     */
+    public final TableField<SupporterVoucherRecord, String> TYPE = createField(DSL.name("type"), SQLDataType.VARCHAR(255).nullable(false), this, "");
+
     private SupporterVoucher(Name alias, Table<SupporterVoucherRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }

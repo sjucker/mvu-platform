@@ -203,7 +203,9 @@ public class SupporterService {
                                                                                       voucher.getValidUntil(),
                                                                                       null,
                                                                                       null,
-                                                                                      voucher.getPaidWithinMonths())));
+                                                                                      voucher.getPaidWithinMonths(),
+                                                                                      voucher.getCodePrefix(),
+                                                                                      voucher.getType())));
 
         mailService.sendSupporterRegistrationEmail(newSupporter);
         return externalId;
@@ -326,8 +328,18 @@ public class SupporterService {
     /**
      * @param paidWithinMonths the voucher is only accessible for supporters with a payment in the last n months
      *                         (evaluated when the supporter views the voucher, null = no restriction)
+     * @throws IllegalArgumentException if the prefix is blank or already used for the given type, as prefix and type
+     *                                  identify a group of vouchers
      */
+    @Transactional
     public void createVouchers(String prefix, String description, LocalDate validUntil, SupporterType type, Integer paidWithinMonths) {
+        if (isBlank(prefix)) {
+            throw new IllegalArgumentException("voucher prefix is required");
+        }
+        if (voucherPrefixExists(prefix, type)) {
+            throw new IllegalArgumentException("voucher prefix %s already exists for %s".formatted(prefix, type));
+        }
+
         // insert voucher-template for new registrations
         voucherDao.insert(new Voucher(null, prefix, description, validUntil, type.name(), paidWithinMonths));
 
@@ -341,7 +353,13 @@ public class SupporterService {
                                                                                           validUntil,
                                                                                           null,
                                                                                           null,
-                                                                                          paidWithinMonths)));
+                                                                                          paidWithinMonths,
+                                                                                          prefix,
+                                                                                          type.name())));
+    }
+
+    public boolean voucherPrefixExists(String prefix, SupporterType type) {
+        return jooqDsl.fetchExists(VOUCHER, VOUCHER.CODE_PREFIX.equalIgnoreCase(prefix), VOUCHER.TYPE.eq(type.name()));
     }
 
     /**

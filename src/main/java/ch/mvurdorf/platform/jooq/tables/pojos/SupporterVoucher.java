@@ -25,6 +25,8 @@ public class SupporterVoucher implements Serializable {
     private LocalDateTime redeemedAt;
     private String redeemedBy;
     private Integer paidWithinMonths;
+    private String codePrefix;
+    private String type;
 
     public SupporterVoucher() {}
 
@@ -37,6 +39,8 @@ public class SupporterVoucher implements Serializable {
         this.redeemedAt = value.redeemedAt;
         this.redeemedBy = value.redeemedBy;
         this.paidWithinMonths = value.paidWithinMonths;
+        this.codePrefix = value.codePrefix;
+        this.type = value.type;
     }
 
     public SupporterVoucher(
@@ -47,7 +51,9 @@ public class SupporterVoucher implements Serializable {
         LocalDate validUntil,
         LocalDateTime redeemedAt,
         String redeemedBy,
-        Integer paidWithinMonths
+        Integer paidWithinMonths,
+        String codePrefix,
+        String type
     ) {
         this.id = id;
         this.fkSupporter = fkSupporter;
@@ -57,6 +63,8 @@ public class SupporterVoucher implements Serializable {
         this.redeemedAt = redeemedAt;
         this.redeemedBy = redeemedBy;
         this.paidWithinMonths = paidWithinMonths;
+        this.codePrefix = codePrefix;
+        this.type = type;
     }
 
     /**
@@ -171,6 +179,34 @@ public class SupporterVoucher implements Serializable {
         this.paidWithinMonths = paidWithinMonths;
     }
 
+    /**
+     * Getter for <code>public.supporter_voucher.code_prefix</code>.
+     */
+    public String getCodePrefix() {
+        return this.codePrefix;
+    }
+
+    /**
+     * Setter for <code>public.supporter_voucher.code_prefix</code>.
+     */
+    public void setCodePrefix(String codePrefix) {
+        this.codePrefix = codePrefix;
+    }
+
+    /**
+     * Getter for <code>public.supporter_voucher.type</code>.
+     */
+    public String getType() {
+        return this.type;
+    }
+
+    /**
+     * Setter for <code>public.supporter_voucher.type</code>.
+     */
+    public void setType(String type) {
+        this.type = type;
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj)
@@ -228,6 +264,18 @@ public class SupporterVoucher implements Serializable {
         }
         else if (!this.paidWithinMonths.equals(other.paidWithinMonths))
             return false;
+        if (this.codePrefix == null) {
+            if (other.codePrefix != null)
+                return false;
+        }
+        else if (!this.codePrefix.equals(other.codePrefix))
+            return false;
+        if (this.type == null) {
+            if (other.type != null)
+                return false;
+        }
+        else if (!this.type.equals(other.type))
+            return false;
         return true;
     }
 
@@ -243,6 +291,8 @@ public class SupporterVoucher implements Serializable {
         result = prime * result + ((this.redeemedAt == null) ? 0 : this.redeemedAt.hashCode());
         result = prime * result + ((this.redeemedBy == null) ? 0 : this.redeemedBy.hashCode());
         result = prime * result + ((this.paidWithinMonths == null) ? 0 : this.paidWithinMonths.hashCode());
+        result = prime * result + ((this.codePrefix == null) ? 0 : this.codePrefix.hashCode());
+        result = prime * result + ((this.type == null) ? 0 : this.type.hashCode());
         return result;
     }
 
@@ -258,6 +308,8 @@ public class SupporterVoucher implements Serializable {
         sb.append(", ").append(redeemedAt);
         sb.append(", ").append(redeemedBy);
         sb.append(", ").append(paidWithinMonths);
+        sb.append(", ").append(codePrefix);
+        sb.append(", ").append(type);
 
         sb.append(")");
         return sb.toString();

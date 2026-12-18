@@ -133,6 +133,34 @@ public class SupporterVoucherRecord extends UpdatableRecordImpl<SupporterVoucher
         return (Integer) get(7);
     }
 
+    /**
+     * Setter for <code>public.supporter_voucher.code_prefix</code>.
+     */
+    public void setCodePrefix(String value) {
+        set(8, value);
+    }
+
+    /**
+     * Getter for <code>public.supporter_voucher.code_prefix</code>.
+     */
+    public String getCodePrefix() {
+        return (String) get(8);
+    }
+
+    /**
+     * Setter for <code>public.supporter_voucher.type</code>.
+     */
+    public void setType(String value) {
+        set(9, value);
+    }
+
+    /**
+     * Getter for <code>public.supporter_voucher.type</code>.
+     */
+    public String getType() {
+        return (String) get(9);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -156,7 +184,7 @@ public class SupporterVoucherRecord extends UpdatableRecordImpl<SupporterVoucher
     /**
      * Create a detached, initialised SupporterVoucherRecord
      */
-    public SupporterVoucherRecord(Long id, Long fkSupporter, String code, String description, LocalDate validUntil, LocalDateTime redeemedAt, String redeemedBy, Integer paidWithinMonths) {
+    public SupporterVoucherRecord(Long id, Long fkSupporter, String code, String description, LocalDate validUntil, LocalDateTime redeemedAt, String redeemedBy, Integer paidWithinMonths, String codePrefix, String type) {
         super(SupporterVoucher.SUPPORTER_VOUCHER);
 
         setId(id);
@@ -167,6 +195,8 @@ public class SupporterVoucherRecord extends UpdatableRecordImpl<SupporterVoucher
         setRedeemedAt(redeemedAt);
         setRedeemedBy(redeemedBy);
         setPaidWithinMonths(paidWithinMonths);
+        setCodePrefix(codePrefix);
+        setType(type);
         resetTouchedOnNotNull();
     }
 
@@ -185,6 +215,8 @@ public class SupporterVoucherRecord extends UpdatableRecordImpl<SupporterVoucher
             setRedeemedAt(value.getRedeemedAt());
             setRedeemedBy(value.getRedeemedBy());
             setPaidWithinMonths(value.getPaidWithinMonths());
+            setCodePrefix(value.getCodePrefix());
+            setType(value.getType());
             resetTouchedOnNotNull();
         }
     }
