@@ -94,7 +94,7 @@ public class VoucherScanView extends VerticalLayout {
     }
 
     @ClientCallable
-    private void onQrCode(String text) {
+    void onQrCode(String text) {
         try {
             showResult(supporterService.redeemVoucher(text, authenticatedUser.getName()));
         } catch (RuntimeException e) {
@@ -105,7 +105,7 @@ public class VoucherScanView extends VerticalLayout {
     }
 
     @ClientCallable
-    private void onCameraError(String message) {
+    void onCameraError(String message) {
         log.warn("could not start camera for voucher scanning: {}", message);
         Notification.show("Kamera konnte nicht gestartet werden: " + message, 10_000, TOP_CENTER);
     }
@@ -133,6 +133,7 @@ public class VoucherScanView extends VerticalLayout {
             case NOT_ELIGIBLE -> result.add(new Paragraph("Der Supporter hat in der geforderten Zeit nicht bezahlt."));
             case INVALID -> result.add(new Paragraph("Der QR-Code ist kein gültiger Gutschein."));
             case REDEEMED -> {
+                // the title already says everything, no additional details needed
             }
         }
         finishResult();
