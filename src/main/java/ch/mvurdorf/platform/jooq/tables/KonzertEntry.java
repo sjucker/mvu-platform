@@ -34,6 +34,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -99,7 +100,7 @@ public class KonzertEntry extends TableImpl<KonzertEntryRecord> {
     }
 
     private KonzertEntry(Name alias, Table<KonzertEntryRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -152,7 +153,7 @@ public class KonzertEntry extends TableImpl<KonzertEntryRecord> {
 
         @Override
         public KonzertEntryPath as(Table<?> alias) {
-            return new KonzertEntryPath(alias.getQualifiedName(), this);
+            return new KonzertEntryPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -212,7 +213,7 @@ public class KonzertEntry extends TableImpl<KonzertEntryRecord> {
 
     @Override
     public KonzertEntry as(Table<?> alias) {
-        return new KonzertEntry(alias.getQualifiedName(), this);
+        return new KonzertEntry(alias.getUnqualifiedName(), this);
     }
 
     /**

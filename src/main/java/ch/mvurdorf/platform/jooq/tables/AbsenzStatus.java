@@ -33,6 +33,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -83,7 +84,7 @@ public class AbsenzStatus extends TableImpl<AbsenzStatusRecord> {
     }
 
     private AbsenzStatus(Name alias, Table<AbsenzStatusRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -136,7 +137,7 @@ public class AbsenzStatus extends TableImpl<AbsenzStatusRecord> {
 
         @Override
         public AbsenzStatusPath as(Table<?> alias) {
-            return new AbsenzStatusPath(alias.getQualifiedName(), this);
+            return new AbsenzStatusPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -191,7 +192,7 @@ public class AbsenzStatus extends TableImpl<AbsenzStatusRecord> {
 
     @Override
     public AbsenzStatus as(Table<?> alias) {
-        return new AbsenzStatus(alias.getQualifiedName(), this);
+        return new AbsenzStatus(alias.getUnqualifiedName(), this);
     }
 
     /**

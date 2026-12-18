@@ -35,6 +35,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -115,7 +116,7 @@ public class SupporterVoucher extends TableImpl<SupporterVoucherRecord> {
     }
 
     private SupporterVoucher(Name alias, Table<SupporterVoucherRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -168,7 +169,7 @@ public class SupporterVoucher extends TableImpl<SupporterVoucherRecord> {
 
         @Override
         public SupporterVoucherPath as(Table<?> alias) {
-            return new SupporterVoucherPath(alias.getQualifiedName(), this);
+            return new SupporterVoucherPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -216,7 +217,7 @@ public class SupporterVoucher extends TableImpl<SupporterVoucherRecord> {
 
     @Override
     public SupporterVoucher as(Table<?> alias) {
-        return new SupporterVoucher(alias.getQualifiedName(), this);
+        return new SupporterVoucher(alias.getUnqualifiedName(), this);
     }
 
     /**

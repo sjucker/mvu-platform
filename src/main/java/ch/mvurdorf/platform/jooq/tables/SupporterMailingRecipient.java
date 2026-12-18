@@ -35,6 +35,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -96,7 +97,7 @@ public class SupporterMailingRecipient extends TableImpl<SupporterMailingRecipie
     }
 
     private SupporterMailingRecipient(Name alias, Table<SupporterMailingRecipientRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -151,7 +152,7 @@ public class SupporterMailingRecipient extends TableImpl<SupporterMailingRecipie
 
         @Override
         public SupporterMailingRecipientPath as(Table<?> alias) {
-            return new SupporterMailingRecipientPath(alias.getQualifiedName(), this);
+            return new SupporterMailingRecipientPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -212,7 +213,7 @@ public class SupporterMailingRecipient extends TableImpl<SupporterMailingRecipie
 
     @Override
     public SupporterMailingRecipient as(Table<?> alias) {
-        return new SupporterMailingRecipient(alias.getQualifiedName(), this);
+        return new SupporterMailingRecipient(alias.getUnqualifiedName(), this);
     }
 
     /**

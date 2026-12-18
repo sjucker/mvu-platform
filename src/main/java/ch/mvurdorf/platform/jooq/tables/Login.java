@@ -36,6 +36,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -146,7 +147,7 @@ public class Login extends TableImpl<LoginRecord> {
     }
 
     private Login(Name alias, Table<LoginRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -199,7 +200,7 @@ public class Login extends TableImpl<LoginRecord> {
 
         @Override
         public LoginPath as(Table<?> alias) {
-            return new LoginPath(alias.getQualifiedName(), this);
+            return new LoginPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -269,7 +270,7 @@ public class Login extends TableImpl<LoginRecord> {
 
     @Override
     public Login as(Table<?> alias) {
-        return new Login(alias.getQualifiedName(), this);
+        return new Login(alias.getUnqualifiedName(), this);
     }
 
     /**

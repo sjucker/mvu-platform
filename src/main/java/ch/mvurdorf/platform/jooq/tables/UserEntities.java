@@ -33,6 +33,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -78,7 +79,7 @@ public class UserEntities extends TableImpl<UserEntitiesRecord> {
     }
 
     private UserEntities(Name alias, Table<UserEntitiesRecord> aliased, Field<?>[] parameters, Condition where) {
-        super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+        super(alias, aliased == null ? new LazySchema(DSL.name("public"), DSL.comment(""), () -> Public.PUBLIC) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
     }
 
     /**
@@ -131,7 +132,7 @@ public class UserEntities extends TableImpl<UserEntitiesRecord> {
 
         @Override
         public UserEntitiesPath as(Table<?> alias) {
-            return new UserEntitiesPath(alias.getQualifiedName(), this);
+            return new UserEntitiesPath(alias.getUnqualifiedName(), this);
         }
     }
 
@@ -192,7 +193,7 @@ public class UserEntities extends TableImpl<UserEntitiesRecord> {
 
     @Override
     public UserEntities as(Table<?> alias) {
-        return new UserEntities(alias.getQualifiedName(), this);
+        return new UserEntities(alias.getUnqualifiedName(), this);
     }
 
     /**
