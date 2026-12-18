@@ -10,10 +10,6 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.springframework.stereotype.Service;
 
-import javax.imageio.stream.MemoryCacheImageOutputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
@@ -104,7 +100,7 @@ public class SupporterLetterService {
         address(letterHead.appendElement("div").addClass("letter-address"), supporter);
 
         var portal = new Element("div").addClass("letter-portal");
-        portal.appendElement("img").attr("src", qrCodeDataUri(portalLink));
+        portal.appendElement("img").attr("src", qrCodeService.dataUri(portalLink));
         portal.appendElement("p").text("In deinem persönlichen Supporter-Portal kannst du deine Angaben jederzeit anpassen:");
         portal.appendElement("p").text(portalLink);
         portal.appendElement("div").attr("style", "clear: both;");
@@ -141,16 +137,5 @@ public class SupporterLetterService {
 
     private static String dataUri(StaticImages.Image image) {
         return "data:%s;base64,%s".formatted(image.contentType(), Base64.getEncoder().encodeToString(image.data()));
-    }
-
-    private String qrCodeDataUri(String text) {
-        try (var out = new ByteArrayOutputStream()) {
-            try (var imageOut = new MemoryCacheImageOutputStream(out)) {
-                qrCodeService.generate(text, imageOut);
-            }
-            return "data:image/png;base64," + Base64.getEncoder().encodeToString(out.toByteArray());
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
     }
 }
