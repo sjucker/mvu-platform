@@ -6,8 +6,12 @@ import org.springframework.stereotype.Service;
 
 import javax.imageio.ImageIO;
 import javax.imageio.stream.ImageOutputStream;
+import javax.imageio.stream.MemoryCacheImageOutputStream;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.Base64;
 
 import static io.nayuki.qrcodegen.QrCode.Ecc.MEDIUM;
 
@@ -19,6 +23,20 @@ public class QRCodeService {
         var qrCode = QrCode.encodeText(text, MEDIUM);
         var qrImg = toImage(qrCode, 8, 1, 0xFFFFFF, 0x000000);
         ImageIO.write(qrImg, "png", out);
+    }
+
+    /**
+     * @return the QR code of the given text as PNG data URI (e.g., to embed it in HTML rendered to PDF)
+     */
+    public String dataUri(String text) {
+        try (var out = new ByteArrayOutputStream()) {
+            try (var imageOut = new MemoryCacheImageOutputStream(out)) {
+                generate(text, imageOut);
+            }
+            return "data:image/png;base64," + Base64.getEncoder().encodeToString(out.toByteArray());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /**

@@ -286,11 +286,18 @@ public class SupporterService {
     public byte[] qrCode(Long externalId, SupporterVoucherDto voucher) {
         try {
             var out = new ByteArrayOutputStream();
-            qrCodeService.generate("%s:%s".formatted(externalId, voucher.code()), new MemoryCacheImageOutputStream(out));
+            qrCodeService.generate(voucherQrText(externalId, voucher.code()), new MemoryCacheImageOutputStream(out));
             return out.toByteArray();
         } catch (IOException e) {
             return new byte[0];
         }
+    }
+
+    /**
+     * @return the content of a voucher's QR code (scanned when the voucher is redeemed)
+     */
+    public static String voucherQrText(Long externalId, String code) {
+        return "%s:%s".formatted(externalId, code);
     }
 
     /**

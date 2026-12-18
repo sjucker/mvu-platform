@@ -37,6 +37,7 @@ import static com.vaadin.flow.component.icon.VaadinIcon.EYE;
 import static com.vaadin.flow.component.icon.VaadinIcon.INFO_CIRCLE;
 import static com.vaadin.flow.component.icon.VaadinIcon.NOTEBOOK;
 import static com.vaadin.flow.component.icon.VaadinIcon.PLUS;
+import static com.vaadin.flow.component.icon.VaadinIcon.PRINT;
 import static com.vaadin.flow.data.value.ValueChangeMode.TIMEOUT;
 import static com.vaadin.flow.server.streams.DownloadHandler.fromInputStream;
 import static org.vaadin.lineawesome.LineAwesomeIconUrl.MONEY_BILL_ALT;
@@ -50,6 +51,7 @@ public class SupporterView extends VerticalLayout {
 
     private final SupporterService supporterService;
     private final SupporterExcelService supporterExcelService;
+    private final SupporterVoucherPdfService supporterVoucherPdfService;
     private final AuthenticatedUser authenticatedUser;
     private final PlatformProperties platformProperties;
 
@@ -59,10 +61,12 @@ public class SupporterView extends VerticalLayout {
 
     public SupporterView(SupporterService supporterService,
                          SupporterExcelService supporterExcelService,
+                         SupporterVoucherPdfService supporterVoucherPdfService,
                          AuthenticatedUser authenticatedUser,
                          PlatformProperties platformProperties) {
         this.supporterService = supporterService;
         this.supporterExcelService = supporterExcelService;
+        this.supporterVoucherPdfService = supporterVoucherPdfService;
         this.authenticatedUser = authenticatedUser;
         this.platformProperties = platformProperties;
 
@@ -106,7 +110,15 @@ public class SupporterView extends VerticalLayout {
         var mailingsButton = secondaryButton("Mailings", () -> UI.getCurrent().navigate(SupporterMailingView.class));
         mailingsButton.setIcon(ENVELOPE.create());
 
-        controls.add(exportExcelButton, mailingsButton);
+        controls.add(exportExcelButton);
+
+        if (authenticatedUser.hasReadPermission(SUPPORTER_GROUP)) {
+            var printVouchersButton = secondaryButton("Gutscheine drucken", () -> VoucherPdfDialog.show(supporterVoucherPdfService));
+            printVouchersButton.setIcon(PRINT.create());
+            controls.add(printVouchersButton);
+        }
+
+        controls.add(mailingsButton);
     }
 
     private void createGrid() {
