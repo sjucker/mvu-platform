@@ -301,7 +301,7 @@ public class SupporterService {
      */
     public List<VoucherPrefixDto> voucherPrefixes(SupporterType type) {
         var seen = new HashSet<String>();
-        return jooqDsl.select(VOUCHER.CODE_PREFIX, VOUCHER.DESCRIPTION, VOUCHER.VALID_UNTIL)
+        return jooqDsl.select(VOUCHER.CODE_PREFIX, VOUCHER.DESCRIPTION)
                       .from(VOUCHER)
                       .where(VOUCHER.TYPE.eq(type.name()))
                       .and(VOUCHER.VALID_UNTIL.ge(DateUtil.today()))
