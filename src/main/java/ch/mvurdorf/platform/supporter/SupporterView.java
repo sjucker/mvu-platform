@@ -120,7 +120,9 @@ public class SupporterView extends VerticalLayout {
         grid.addColumn(SupporterDto::getPlzOrt).setHeader("PLZ/Ort");
         grid.addColumn(dateTimeRenderer(SupporterDto::registeredAt)).setHeader("Registriert am");
         grid.addColumn(SupporterDto::numberOfPayments).setHeader("# Bezahlungen");
-        grid.addColumn(dateRenderer(dto -> dto.lastPayment().orElse(null))).setHeader("Letzte Bezahlung");
+        grid.addColumn(dateRenderer(dto -> dto.lastPayment().orElse(null)))
+            .setHeader("Letzte Bezahlung")
+            .setSortProperty(SupporterService.SORT_LAST_PAYMENT);
         grid.addColumn(iconPopover(INFO_CIRCLE, SupporterDto::bemerkung)).setHeader("Info");
         grid.addColumn(iconPopover(NOTEBOOK, SupporterDto::interneNotiz)).setHeader("Interne Notiz");
         if (authenticatedUser.hasWritePermission(SUPPORTER_GROUP)) {
