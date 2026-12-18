@@ -110,15 +110,10 @@ public class SupporterView extends VerticalLayout {
         var mailingsButton = secondaryButton("Mailings", () -> UI.getCurrent().navigate(SupporterMailingView.class));
         mailingsButton.setIcon(ENVELOPE.create());
 
-        controls.add(exportExcelButton);
+        var printVouchersButton = secondaryButton("Gutscheine drucken", () -> VoucherPdfDialog.show(supporterVoucherPdfService));
+        printVouchersButton.setIcon(PRINT.create());
 
-        if (authenticatedUser.hasReadPermission(SUPPORTER_GROUP)) {
-            var printVouchersButton = secondaryButton("Gutscheine drucken", () -> VoucherPdfDialog.show(supporterVoucherPdfService));
-            printVouchersButton.setIcon(PRINT.create());
-            controls.add(printVouchersButton);
-        }
-
-        controls.add(mailingsButton);
+        controls.add(exportExcelButton, printVouchersButton, mailingsButton);
     }
 
     private void createGrid() {

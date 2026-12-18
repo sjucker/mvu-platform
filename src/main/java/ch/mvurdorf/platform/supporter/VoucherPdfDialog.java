@@ -3,12 +3,12 @@ package ch.mvurdorf.platform.supporter;
 import ch.mvurdorf.platform.utils.DateUtil;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.IntegerField;
-import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.server.streams.DownloadHandler;
 import com.vaadin.flow.server.streams.DownloadResponse;
@@ -20,7 +20,6 @@ import static ch.mvurdorf.platform.supporter.SupporterType.PASSIVMITGLIED;
 import static ch.mvurdorf.platform.ui.ComponentUtil.primaryButton;
 import static ch.mvurdorf.platform.ui.ComponentUtil.secondaryButton;
 import static com.vaadin.flow.component.ModalityMode.STRICT;
-import static org.apache.commons.lang3.StringUtils.isBlank;
 
 /**
  * Exports the vouchers of supporters as printable PDF.
@@ -48,17 +47,23 @@ public class VoucherPdfDialog extends Dialog {
         setHeaderTitle("Gutscheine drucken");
         var formLayout = new FormLayout();
 
-        var prefix = new TextField("Code-Prefix");
-        prefix.setRequiredIndicatorVisible(true);
-        formLayout.add(prefix);
-
         var type = new Select<SupporterType>();
         type.setLabel("Typ");
         type.setItems(SupporterType.values());
         type.setItemLabelGenerator(SupporterType::getDescription);
         type.setValue(PASSIVMITGLIED);
         type.setEmptySelectionAllowed(false);
-        formLayout.add(type);
+
+        var prefix = new ComboBox<VoucherPrefixDto>("Code-Prefix");
+        prefix.setItemLabelGenerator(VoucherPrefixDto::label);
+        prefix.setRequiredIndicatorVisible(true);
+        prefix.setItems(service.prefixes(type.getValue()));
+        type.addValueChangeListener(event -> {
+            prefix.clear();
+            prefix.setItems(service.prefixes(event.getValue()));
+        });
+
+        formLayout.add(type, prefix);
 
         var paidWithinMonths = new IntegerField("Nur bei Bezahlung in den letzten Monaten");
         paidWithinMonths.setMin(1);
@@ -72,15 +77,15 @@ public class VoucherPdfDialog extends Dialog {
 
         getFooter().add(secondaryButton("Abbrechen", this::close));
         getFooter().add(primaryButton("PDF erstellen", () -> {
-            if (isBlank(prefix.getValue())) {
+            if (prefix.isEmpty()) {
                 prefix.setInvalid(true);
-                prefix.setErrorMessage("Code-Prefix eingeben");
+                prefix.setErrorMessage("Code-Prefix auswählen");
                 return;
             }
             if (paidWithinMonths.isInvalid()) {
                 return;
             }
-            export(prefix.getValue().strip(), type.getValue(), paidWithinMonths.getValue(), postOnly.getValue());
+            export(prefix.getValue().prefix(), type.getValue(), paidWithinMonths.getValue(), postOnly.getValue());
         }));
 
         add(formLayout);

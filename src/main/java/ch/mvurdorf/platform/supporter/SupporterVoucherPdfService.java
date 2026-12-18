@@ -2,7 +2,6 @@ package ch.mvurdorf.platform.supporter;
 
 import ch.mvurdorf.platform.service.QRCodeService;
 import ch.mvurdorf.platform.utils.DateUtil;
-import ch.mvurdorf.platform.utils.FormatUtil;
 import ch.mvurdorf.platform.utils.HtmlPdfUtil;
 import lombok.RequiredArgsConstructor;
 import org.jsoup.Jsoup;
@@ -44,7 +43,6 @@ public class SupporterVoucherPdfService {
             .type { font-size: 9pt; font-weight: bold; letter-spacing: 0.5pt; color: #666666; }
             .name { font-size: 13pt; font-weight: bold; margin-top: 2mm; }
             .description { font-size: 10pt; margin-top: 3mm; }
-            .valid-until { font-size: 8pt; color: #666666; margin-top: 1mm; }
             .code { font-family: 'Courier New', Courier, monospace; font-size: 12pt; font-weight: bold; margin-top: 4mm; }
             """;
 
@@ -54,6 +52,13 @@ public class SupporterVoucherPdfService {
     private final QRCodeService qrCodeService;
 
     record Entry(SupporterDto supporter, SupporterVoucherDto voucher) {
+    }
+
+    /**
+     * @return the code-prefixes that can be exported for the given type, newest first
+     */
+    public List<VoucherPrefixDto> prefixes(SupporterType type) {
+        return supporterService.voucherPrefixes(type);
     }
 
     /**
@@ -123,9 +128,6 @@ public class SupporterVoucherPdfService {
         info.appendElement("div").addClass("type").text(supporter.type().getDescription().toUpperCase(GERMAN));
         info.appendElement("div").addClass("name").text(supporter.fullName());
         info.appendElement("div").addClass("description").text(voucher.description());
-        if (voucher.validUntil() != null) {
-            info.appendElement("div").addClass("valid-until").text("Gültig bis " + FormatUtil.formatDate(voucher.validUntil()));
-        }
         info.appendElement("div").addClass("code").text(voucher.code());
     }
 }
