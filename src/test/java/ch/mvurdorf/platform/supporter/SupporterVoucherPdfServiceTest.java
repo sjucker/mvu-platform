@@ -61,7 +61,7 @@ class SupporterVoucherPdfServiceTest {
         assertThat(document.select(".type").eachText()).containsExactly("GÖNNER", "GÖNNER", "PASSIVMITGLIED");
         assertThat(document.select(".name").eachText()).containsExactly("Anna Beispiel", "Max Muster", "Tom Passiv");
         assertThat(document.select(".code").eachText()).containsExactly("ab-22222", "ab-12345", "ab-55555");
-        assertThat(document.select(".valid-until").first().text()).isEqualTo("Gültig bis 18.12.2026");
+        assertThat(document.select(".valid-until")).as("validity is not printed").isEmpty();
     }
 
     @Test
@@ -75,7 +75,8 @@ class SupporterVoucherPdfServiceTest {
             assertThat(mediaBox.getHeight()).isCloseTo(842f, offset(1f));
             var text = new PDFTextStripper().getText(document);
             assertThat(text).contains("GÖNNER", "PASSIVMITGLIED", "Anna Beispiel", "Max Muster", "ab-22222", "ab-12345",
-                                      "Gratis Getränk", "Gültig bis 18.12.2026");
+                                      "Gratis Getränk")
+                            .doesNotContain("Gültig bis");
         }
     }
 
