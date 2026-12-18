@@ -1,12 +1,14 @@
 package ch.mvurdorf.platform.supporter;
 
+import ch.mvurdorf.platform.ui.CardContainer;
 import ch.mvurdorf.platform.utils.DateUtil;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.applayout.AppLayout;
+import com.vaadin.flow.component.card.Card;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.formlayout.FormLayout;
-import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Anchor;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.ListItem;
@@ -37,8 +39,8 @@ import java.io.ByteArrayInputStream;
 import static ch.mvurdorf.platform.ui.ComponentUtil.datePicker;
 import static ch.mvurdorf.platform.ui.ComponentUtil.image;
 import static ch.mvurdorf.platform.ui.ComponentUtil.primaryButton;
-import static ch.mvurdorf.platform.ui.RendererUtil.dateRenderer;
-import static ch.mvurdorf.platform.ui.RendererUtil.dateTimeRenderer;
+import static ch.mvurdorf.platform.utils.FormatUtil.formatDate;
+import static ch.mvurdorf.platform.utils.FormatUtil.formatDateTime;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 @Slf4j
@@ -100,18 +102,25 @@ public class SupporterPortalView extends AppLayout implements HasUrlParameter<St
         var content = new VerticalLayout();
         content.setSizeFull();
 
-        var grid = new Grid<SupporterVoucherDto>();
-        grid.setSizeFull();
-        grid.addColumn(SupporterVoucherDto::description).setHeader("Titel");
-        grid.addColumn(dateRenderer(SupporterVoucherDto::validUntil)).setHeader("Gültig bis");
-        grid.addColumn(SupporterVoucherDto::code).setHeader("Code");
-        grid.addColumn(dateTimeRenderer(SupporterVoucherDto::redeemedAt)).setHeader("Eingelöst");
-        grid.addComponentColumn(image(SupporterVoucherDto::code, dto -> supporterService.qrCode(supporter.externalId(), dto)))
-            .setHeader("QR-Code").setWidth("200px");
+        // one card per voucher instead of a grid: a multi-column grid cuts off the QR code on narrow (mobile) screens
+        var cards = new CardContainer();
+        for (var voucher : supporter.accessibleVouchers(DateUtil.today())) {
+            var card = new Card();
+            card.setTitle(new Div(voucher.description()));
+            card.setSubtitle(new Div("Gültig bis " + formatDate(voucher.validUntil())));
+            card.add(new Div("Code: " + voucher.code()));
+            if (voucher.redeemedAt() != null) {
+                card.add(new Div("Eingelöst: " + formatDateTime(voucher.redeemedAt())));
+            }
+            var qrCode = image(SupporterVoucherDto::code, dto -> supporterService.qrCode(supporter.externalId(), dto)).apply(voucher);
+            qrCode.setAlt("QR-Code");
+            qrCode.setWidth("200px");
+            qrCode.addClassName(MaxWidth.FULL);
+            card.add(qrCode);
+            cards.add(card);
+        }
 
-        grid.setItems(supporter.accessibleVouchers(DateUtil.today()));
-
-        content.add(grid);
+        content.add(cards);
         return content;
     }
 
