@@ -31,27 +31,13 @@ public class AbsenzStatusDialog extends Dialog {
     private final AbsenzenService absenzenService;
     private final AuthenticatedUser authenticatedUser;
 
-    @SuppressWarnings("NullAway.Init") // initialized in init(), called right after construction
-    private Grid<Row> grid;
+    private final Grid<Row> grid;
 
-    private AbsenzStatusDialog(AbsenzenService absenzenService, AuthenticatedUser authenticatedUser) {
+    private AbsenzStatusDialog(AbsenzenService absenzenService, AuthenticatedUser authenticatedUser, Long eventId, Runnable callback) {
         this.absenzenService = absenzenService;
         this.authenticatedUser = authenticatedUser;
-    }
+        this.grid = new Grid<>();
 
-    public static void show(AbsenzenService absenzenService, AuthenticatedUser authenticatedUser, EventAbsenzSummaryDto event, Runnable callback) {
-        var dialog = new AbsenzStatusDialog(absenzenService, authenticatedUser);
-        dialog.init(event.id(), callback);
-        dialog.setModality(STRICT);
-        dialog.setCloseOnOutsideClick(false);
-        dialog.setHeaderTitle(event.getTitleWithDate());
-        dialog.setMaxWidth(100, PERCENTAGE);
-        dialog.setWidth(1000, PIXELS);
-        dialog.open();
-    }
-
-    private void init(Long eventId, Runnable callback) {
-        grid = new Grid<>();
         grid.setSelectionMode(NONE);
         grid.addColumn(row -> row instanceof RegisterHeader(var register) ? register.getDescription() : "").setWidth("120px").setFlexGrow(0).setHeader("Register");
         if (authenticatedUser.hasWritePermission(ABSENZEN_GROUP)) {
@@ -70,6 +56,16 @@ public class AbsenzStatusDialog extends Dialog {
             close();
             callback.run();
         }));
+    }
+
+    public static void show(AbsenzenService absenzenService, AuthenticatedUser authenticatedUser, EventAbsenzSummaryDto event, Runnable callback) {
+        var dialog = new AbsenzStatusDialog(absenzenService, authenticatedUser, event.id(), callback);
+        dialog.setModality(STRICT);
+        dialog.setCloseOnOutsideClick(false);
+        dialog.setHeaderTitle(event.getTitleWithDate());
+        dialog.setMaxWidth(100, PERCENTAGE);
+        dialog.setWidth(1000, PIXELS);
+        dialog.open();
     }
 
     private ValueProvider<Row, ? extends Component> absenzStatusUpdater(AbsenzState state, VaadinIcon icon, Long eventId) {
