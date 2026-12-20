@@ -57,9 +57,12 @@ public record SupporterDto(Long id,
     public List<SupporterVoucherDto> accessibleVouchers(LocalDate today) {
         return vouchers.stream()
                        .filter(voucher -> !today.isAfter(voucher.validUntil()))
-                       .filter(voucher -> voucher.paidWithinMonths() == null
-                               || lastPayment().filter(payment -> !payment.isBefore(today.minusMonths(voucher.paidWithinMonths())))
-                                               .isPresent())
+                       .filter(voucher -> {
+                           var paidWithinMonths = voucher.paidWithinMonths();
+                           return paidWithinMonths == null
+                                   || lastPayment().filter(payment -> !payment.isBefore(today.minusMonths(paidWithinMonths)))
+                                                   .isPresent();
+                       })
                        .sorted(comparing(SupporterVoucherDto::validUntil).reversed())
                        .toList();
     }

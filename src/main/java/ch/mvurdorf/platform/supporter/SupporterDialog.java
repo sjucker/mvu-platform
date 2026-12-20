@@ -11,6 +11,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.BigDecimalField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,7 +35,7 @@ public class SupporterDialog extends Dialog {
     private final boolean readOnly;
     private final List<SupporterPaymentComponent> newPayments;
 
-    private VerticalLayout newPaymentsContainer;
+    private final VerticalLayout newPaymentsContainer = new VerticalLayout();
 
     private SupporterDialog(SupporterDto dto, boolean readOnly) {
         this.dto = dto;
@@ -50,7 +51,7 @@ public class SupporterDialog extends Dialog {
         show(dto, false, callback);
     }
 
-    private static void show(SupporterDto dto, boolean readOnly, Consumer<Result> callback) {
+    private static void show(SupporterDto dto, boolean readOnly, @Nullable Consumer<Result> callback) {
         var dialog = new SupporterDialog(dto, readOnly);
         dialog.init(callback);
         dialog.setModality(STRICT);
@@ -60,7 +61,7 @@ public class SupporterDialog extends Dialog {
         dialog.open();
     }
 
-    private void init(Consumer<Result> callback) {
+    private void init(@Nullable Consumer<Result> callback) {
         setHeaderTitle(dto.fullName());
 
         var content = new VerticalLayout();
@@ -86,7 +87,6 @@ public class SupporterDialog extends Dialog {
             header.setAlignItems(CENTER);
             content.add(header);
 
-            newPaymentsContainer = new VerticalLayout();
             newPaymentsContainer.setSpacing(false);
             newPaymentsContainer.setPadding(false);
 
@@ -109,7 +109,7 @@ public class SupporterDialog extends Dialog {
         add(content);
 
         getFooter().add(new Button("Abbrechen", _ -> close()));
-        if (!readOnly) {
+        if (!readOnly && callback != null) {
             getFooter().add(primaryButton("Speichern", () -> {
                 callback.accept(new Result(newPayments.stream()
                                                       .filter(SupporterPaymentComponent::isValid)

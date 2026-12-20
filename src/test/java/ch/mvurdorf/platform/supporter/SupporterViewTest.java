@@ -9,6 +9,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.data.provider.ConfigurableFilterDataProvider;
 import com.vaadin.flow.data.provider.DataProvider;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -36,7 +37,8 @@ class SupporterViewTest extends BrowserlessTest {
     private final PlatformProperties platformProperties = new PlatformProperties("https://example.com", "https://example.com", false, null);
 
     @Test
-    void writeUserCanPrintAndScanVouchers() {
+    @DisplayName("write user can print and scan vouchers")
+    void supporterView_writeUser() {
         open(true);
 
         assertThat(buttons()).contains("Gutscheine drucken", "Gutschein scannen");
@@ -46,7 +48,8 @@ class SupporterViewTest extends BrowserlessTest {
     }
 
     @Test
-    void readUserCannotScanVouchers() {
+    @DisplayName("read user cannot scan vouchers")
+    void supporterView_readUser() {
         open(false);
 
         assertThat(buttons()).contains("Gutscheine drucken").doesNotContain("Gutschein scannen");

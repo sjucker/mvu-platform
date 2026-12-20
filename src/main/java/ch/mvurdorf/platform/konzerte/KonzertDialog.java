@@ -17,6 +17,7 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
 
@@ -45,7 +46,7 @@ public class KonzertDialog extends Dialog {
     private final KonzerteService konzerteService;
     private final KompositionService kompositionService;
 
-    private KonzertEntryDto draggedItem;
+    private @Nullable KonzertEntryDto draggedItem;
 
     private KonzertDialog(KonzerteService konzerteService, KompositionService kompositionService) {
         this.konzerteService = konzerteService;
@@ -161,17 +162,16 @@ public class KonzertDialog extends Dialog {
             var targetItem = e.getDropTargetItem().orElse(null);
             var dropLocation = e.getDropLocation();
 
-            boolean droppedOntoItself = draggedItem.equals(targetItem);
-
-            if (targetItem == null || droppedOntoItself)
+            var dragged = draggedItem;
+            if (dragged == null || targetItem == null || dragged.equals(targetItem))
                 return;
 
-            entriesDataView.removeItem(draggedItem);
+            entriesDataView.removeItem(dragged);
 
             if (dropLocation == BELOW) {
-                entriesDataView.addItemAfter(draggedItem, targetItem);
+                entriesDataView.addItemAfter(dragged, targetItem);
             } else {
-                entriesDataView.addItemBefore(draggedItem, targetItem);
+                entriesDataView.addItemBefore(dragged, targetItem);
             }
         });
 

@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -13,19 +14,19 @@ import java.time.LocalTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventDataDto {
-    private Long id;
+    private @Nullable Long id;
     private boolean trackChanges;
-    private LocalDate fromDate;
-    private LocalTime fromTime;
-    private LocalDate toDate;
-    private LocalTime toTime;
+    private @Nullable LocalDate fromDate;
+    private @Nullable LocalTime fromTime;
+    private @Nullable LocalDate toDate;
+    private @Nullable LocalTime toTime;
     private boolean approximately;
-    private String title;
-    private String description;
-    private String location;
-    private String interna;
-    private String literature;
-    private EventType type;
+    private @Nullable String title;
+    private @Nullable String description;
+    private @Nullable String location;
+    private @Nullable String interna;
+    private @Nullable String literature;
+    private @Nullable EventType type;
     private boolean infoOnly;
     private boolean relevantForAbsenz;
     private boolean relevantForWebsite;

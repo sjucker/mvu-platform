@@ -10,6 +10,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +25,7 @@ import static ch.mvurdorf.platform.jooq.tables.Komposition.KOMPOSITION;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
+import static java.util.Objects.requireNonNull;
 import static org.jooq.impl.DSL.selectCount;
 
 @Slf4j
@@ -43,11 +45,11 @@ public class KompositionService {
     }
 
     public void insert(KompositionDto komposition) {
-        kompositionDao.insert(new Komposition(null, komposition.titel(), komposition.komponist(), komposition.arrangeur(), komposition.format().name(), komposition.audioSample(), komposition.comment()));
+        kompositionDao.insert(new Komposition(null, komposition.titel(), komposition.komponist(), komposition.arrangeur(), requireNonNull(komposition.format()).name(), komposition.audioSample(), komposition.comment()));
     }
 
     public void update(KompositionDto komposition) {
-        kompositionDao.update(new Komposition(komposition.id(), komposition.titel(), komposition.komponist(), komposition.arrangeur(), komposition.format().name(), komposition.audioSample(), komposition.comment()));
+        kompositionDao.update(new Komposition(komposition.id(), komposition.titel(), komposition.komponist(), komposition.arrangeur(), requireNonNull(komposition.format()).name(), komposition.audioSample(), komposition.comment()));
     }
 
     /**
@@ -114,7 +116,7 @@ public class KompositionService {
         return dataProvider.withConfigurableFilter();
     }
 
-    private Stream<KompositionDto> fetch(String filter, int offset, int limit) {
+    private Stream<KompositionDto> fetch(@Nullable String filter, int offset, int limit) {
         var select = jooqDsl.select(KOMPOSITION.ID,
                                     KOMPOSITION.TITEL,
                                     KOMPOSITION.KOMPONIST,
@@ -152,7 +154,7 @@ public class KompositionService {
                                   it.get(NOTEN_COUNT_FIELD, Integer.class));
     }
 
-    private int count(String filter) {
+    private int count(@Nullable String filter) {
         if (StringUtils.isBlank(filter)) {
             return jooqDsl.fetchCount(KOMPOSITION);
         } else {
@@ -160,7 +162,7 @@ public class KompositionService {
         }
     }
 
-    private static Condition filterCondition(String filter) {
+    private static Condition filterCondition(@Nullable String filter) {
         return DSL.or(
                 KOMPOSITION.TITEL.containsIgnoreCase(filter),
                 KOMPOSITION.KOMPONIST.containsIgnoreCase(filter),

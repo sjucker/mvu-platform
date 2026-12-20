@@ -21,6 +21,7 @@ import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Record1;
 import org.jooq.impl.DSL;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -83,7 +84,7 @@ public class SupporterService {
         return fetch(condition, 0, MAX_VALUE);
     }
 
-    private Stream<SupporterDto> fetch(String filter, int offset, int limit) {
+    private Stream<SupporterDto> fetch(@Nullable String filter, int offset, int limit) {
         return fetch(filterCondition(filter), offset, limit).stream();
     }
 
@@ -150,12 +151,12 @@ public class SupporterService {
                       });
     }
 
-    private int count(String filter) {
+    private int count(@Nullable String filter) {
         return jooqDsl.fetchCount(SUPPORTER, filterCondition(filter));
 
     }
 
-    private static Condition filterCondition(String filter) {
+    private static Condition filterCondition(@Nullable String filter) {
         if (isBlank(filter)) {
             return DSL.trueCondition();
         }
@@ -256,7 +257,7 @@ public class SupporterService {
         }
     }
 
-    private static String normalizeNotiz(String notiz) {
+    private static @Nullable String normalizeNotiz(@Nullable String notiz) {
         return isBlank(notiz) ? null : notiz.strip();
     }
 
@@ -368,7 +369,7 @@ public class SupporterService {
      * Redeems the voucher encoded in the given QR code (format {@code <externalId>:<code>}, see {@link #qrCode}).
      * The voucher is redeemed only if it is not yet redeemed, not expired and accessible for the supporter.
      */
-    public VoucherRedemptionDto redeemVoucher(String qrCode, String redeemedBy) {
+    public VoucherRedemptionDto redeemVoucher(@Nullable String qrCode, String redeemedBy) {
         var result = tryRedeemVoucher(qrCode, redeemedBy);
         // the raw QR code text is not logged: it is unvalidated input (may contain line breaks or unrelated personal data)
         if (result.status() == INVALID) {
@@ -379,7 +380,7 @@ public class SupporterService {
         return result;
     }
 
-    private VoucherRedemptionDto tryRedeemVoucher(String qrCode, String redeemedBy) {
+    private VoucherRedemptionDto tryRedeemVoucher(@Nullable String qrCode, String redeemedBy) {
         var parts = qrCode == null ? new String[0] : qrCode.strip().split(":", 2);
         if (parts.length != 2 || toLong(parts[0], -1L) < 0) {
             return VoucherRedemptionDto.invalid();

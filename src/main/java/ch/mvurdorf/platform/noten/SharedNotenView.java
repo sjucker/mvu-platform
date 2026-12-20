@@ -17,6 +17,7 @@ import static ch.mvurdorf.platform.ui.RendererUtil.externalLink;
 import static com.vaadin.flow.component.icon.VaadinIcon.FILE_SOUND;
 import static com.vaadin.flow.component.icon.VaadinIcon.MUSIC;
 import static com.vaadin.flow.theme.lumo.LumoUtility.TextColor.ERROR;
+import static java.util.Objects.requireNonNull;
 
 @AnonymousAllowed
 @PageTitle("Noten-Download")
@@ -27,8 +28,6 @@ public class SharedNotenView extends VerticalLayout implements HasUrlParameter<S
     private final NotenService notenService;
     private final StorageService storageService;
 
-    private ShareableLinkDto link;
-
     public SharedNotenView(ShareableLinkService shareableLinkService, NotenService notenService, StorageService storageService) {
         this.shareableLinkService = shareableLinkService;
         this.notenService = notenService;
@@ -37,13 +36,13 @@ public class SharedNotenView extends VerticalLayout implements HasUrlParameter<S
         setSizeFull();
     }
 
-    private void setupView() {
+    private void setupView(ShareableLinkDto link) {
         removeAll();
         add(new H3(link.description()));
 
         var entries = new Grid<KompositionDto>();
         entries.addColumn(clickableIcon(MUSIC,
-                                        dto -> NotenDownloadDialog.show(notenService, storageService, link.instruments(), dto.id(), dto.titel())))
+                                        dto -> NotenDownloadDialog.show(notenService, storageService, link.instruments(), requireNonNull(dto.id()), dto.titel())))
                .setWidth("60px").setFlexGrow(0);
         entries.addColumn(KompositionDto::titel);
         entries.addColumn(externalLink(FILE_SOUND, KompositionDto::audioSample, "Hörprobe"))
@@ -65,7 +64,6 @@ public class SharedNotenView extends VerticalLayout implements HasUrlParameter<S
             return;
         }
 
-        this.link = optionalLink.get();
-        setupView();
+        setupView(optionalLink.get());
     }
 }

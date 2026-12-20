@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+import static java.util.Objects.requireNonNull;
+
 @Slf4j
 @RestController
 @RequiredArgsConstructor
@@ -26,7 +28,7 @@ public class SecuredEventsEndpoint {
     public ResponseEntity<List<EventAbsenzStatusDto>> getEventAbsenzen(@AuthenticationPrincipal Jwt jwt) {
         log.info("GET /api/secured/event");
 
-        return ResponseEntity.ok(eventsService.findEventAbsenzenForUser(jwt.getClaimAsString("email")));
+        return ResponseEntity.ok(eventsService.findEventAbsenzenForUser(requireNonNull(jwt.getClaimAsString("email"))));
     }
 
     @PutMapping("/{eventId}")
@@ -35,7 +37,7 @@ public class SecuredEventsEndpoint {
                                                         @RequestBody EventAbsenzStatusDto body) {
         log.info("PUT /api/secured/event {}", body);
 
-        eventsService.updateEventAbsenzenForUser(jwt.getClaimAsString("email"), eventId, body);
+        eventsService.updateEventAbsenzenForUser(requireNonNull(jwt.getClaimAsString("email")), eventId, body);
         return ResponseEntity.ok().build();
     }
 

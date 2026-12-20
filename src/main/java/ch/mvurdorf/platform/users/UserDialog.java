@@ -10,6 +10,7 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextField;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
 
@@ -23,12 +24,13 @@ public class UserDialog extends Dialog {
     private final Mode mode;
     private final Consumer<UserDto> callback;
 
-    private EmailField email;
-    private TextField name;
-    private CheckboxGroup<Instrument> instrumentPermissions;
-    private Select<Register> register;
-    private Checkbox sendReminder;
-    private Long userId = null;
+    private final EmailField email = new EmailField("E-Mail");
+    private final TextField name = new TextField("Name");
+    private final CheckboxGroup<Instrument> instrumentPermissions =
+            new CheckboxGroup<>("Notenberechtigung (leer lassen, falls keine Einschränkung)", Instrument.values());
+    private final Select<Register> register = new Select<>();
+    private final Checkbox sendReminder = new Checkbox("Erinnerung senden");
+    private @Nullable Long userId = null;
 
     private UserDialog(Mode mode, Consumer<UserDto> callback) {
         this.mode = mode;
@@ -47,7 +49,7 @@ public class UserDialog extends Dialog {
         dialog.open();
     }
 
-    private void init(UserDto user) {
+    private void init(@Nullable UserDto user) {
         setModality(STRICT);
         setCloseOnOutsideClick(false);
 
@@ -66,25 +68,20 @@ public class UserDialog extends Dialog {
 
         var formLayout = new FormLayout();
 
-        email = new EmailField("E-Mail");
         email.setRequired(true);
         formLayout.add(email);
 
-        name = new TextField("Name");
         name.setRequired(true);
         formLayout.add(name);
 
-        register = new Select<>();
         register.setLabel("Register");
         register.setItems(Register.values());
         register.setItemLabelGenerator(Register::getDescription);
         register.setEmptySelectionAllowed(false);
         formLayout.add(register);
 
-        sendReminder = new Checkbox("Erinnerung senden");
         formLayout.add(sendReminder);
 
-        instrumentPermissions = new CheckboxGroup<>("Notenberechtigung (leer lassen, falls keine Einschränkung)", Instrument.values());
         instrumentPermissions.setItemLabelGenerator(Instrument::getDescription);
         formLayout.add(instrumentPermissions, 2);
 

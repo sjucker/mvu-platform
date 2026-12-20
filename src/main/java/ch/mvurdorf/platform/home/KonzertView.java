@@ -41,6 +41,7 @@ import static com.vaadin.flow.component.icon.VaadinIcon.FILE_SOUND;
 import static com.vaadin.flow.component.icon.VaadinIcon.INFO_CIRCLE;
 import static com.vaadin.flow.component.icon.VaadinIcon.MUSIC;
 import static com.vaadin.flow.theme.lumo.LumoUtility.Whitespace.PRE_WRAP;
+import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 @PageTitle("Konzert")
@@ -118,7 +119,7 @@ public class KonzertView extends VerticalLayout implements HasUrlParameter<Long>
                            .setFlexGrow(1);
 
                     entries.addColumn(clickableIcon(MUSIC,
-                                                    dto -> NotenDownloadDialog.show(notenService, storageService, authenticatedUser.getInstrumentPermissions(), dto.getKompositionId(), dto.getKompositionTitel()),
+                                                    dto -> NotenDownloadDialog.show(notenService, storageService, authenticatedUser.getInstrumentPermissions(), requireNonNull(dto.getKompositionId()), requireNonNull(dto.getKompositionTitel())),
                                                     dto -> !dto.isPlaceholderEntry(),
                                                     "Noten-Download"))
                            .setWidth("60px").setFlexGrow(0);

@@ -26,7 +26,7 @@ public final class StaticImages {
      * @return the image, if src links to a static image of the platform
      */
     public static Optional<Image> find(String src, String baseUrl) {
-        if (src == null || baseUrl == null || !src.startsWith(baseUrl + "/images/")) {
+        if (!src.startsWith(baseUrl + "/images/")) {
             return Optional.empty();
         }
         return load(src.substring(baseUrl.length()));
@@ -46,7 +46,8 @@ public final class StaticImages {
         }
         try (var in = resource.getInputStream()) {
             var contentType = MediaTypeFactory.getMediaType(resource).orElse(MediaType.APPLICATION_OCTET_STREAM);
-            return Optional.of(new Image(resource.getFilename(), contentType.toString(), in.readAllBytes()));
+            var fileName = resource.getFilename();
+            return Optional.of(new Image(fileName != null ? fileName : path, contentType.toString(), in.readAllBytes()));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

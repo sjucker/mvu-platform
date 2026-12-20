@@ -1,6 +1,7 @@
 package ch.mvurdorf.platform.service;
 
 import io.nayuki.qrcodegen.QrCode;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -20,7 +21,8 @@ class QRCodeServiceTest {
     private final QRCodeService service = new QRCodeService();
 
     @Test
-    void dataUri() throws Exception {
+    @DisplayName("the data URI is a PNG rendering the QR code of the text")
+    void dataUri_matchesQrCode() throws Exception {
         var text = "1000001:jako27-ab3x9";
 
         var dataUri = service.dataUri(text);
@@ -41,7 +43,8 @@ class QRCodeServiceTest {
     }
 
     @Test
-    void dataUriDiffersByText() {
+    @DisplayName("different texts yield different data URIs")
+    void dataUri_differsByText() {
         assertThat(service.dataUri("1000001:jako27-aaaaa")).isNotEqualTo(service.dataUri("1000001:jako27-bbbbb"));
     }
 

@@ -38,14 +38,15 @@ public class KonzerteView extends VerticalLayout {
     private final KompositionService kompositionService;
     private final AuthenticatedUser authenticatedUser;
 
-    private HorizontalLayout controls;
-    private Grid<KonzertDto> grid;
-    private ConfigurableFilterDataProvider<KonzertDto, Void, KonzerteFilter> dataProvider;
+    private final HorizontalLayout controls = new HorizontalLayout();
+    private final Grid<KonzertDto> grid = new Grid<>();
+    private final ConfigurableFilterDataProvider<KonzertDto, Void, KonzerteFilter> dataProvider;
 
     public KonzerteView(KonzerteService konzerteService, KompositionService kompositionService, AuthenticatedUser authenticatedUser) {
         this.konzerteService = konzerteService;
         this.kompositionService = kompositionService;
         this.authenticatedUser = authenticatedUser;
+        this.dataProvider = konzerteService.dataProvider();
 
         setSizeFull();
         createControls();
@@ -54,7 +55,6 @@ public class KonzerteView extends VerticalLayout {
     }
 
     private void createControls() {
-        controls = new HorizontalLayout();
         var includingPast = new Checkbox("Vergangene anzeigen", false);
         var filter = new TextField();
         filter.setPlaceholder("Filter");
@@ -69,7 +69,7 @@ public class KonzerteView extends VerticalLayout {
             var addKonzert = primaryButton("Konzert",
                                            () -> KonzertDialog.create(konzerteService,
                                                                       kompositionService,
-                                                                      () -> dataProvider.refreshAll()));
+                                                                      dataProvider::refreshAll));
             addKonzert.setIcon(PLUS.create());
             controls.add(addKonzert);
         }
@@ -77,8 +77,6 @@ public class KonzerteView extends VerticalLayout {
     }
 
     private void createGrid() {
-        grid = new Grid<>();
-
         if (authenticatedUser.hasWritePermission(KONZERTE_GROUP)) {
             grid.addColumn(clickableIcon(EDIT, this::edit))
                 .setWidth("60px").setFlexGrow(0);
@@ -92,7 +90,6 @@ public class KonzerteView extends VerticalLayout {
         grid.addColumn(KonzertDto::location).setHeader("Ort");
         grid.addColumn(KonzertDto::description).setHeader("Details");
 
-        dataProvider = konzerteService.dataProvider();
         grid.setDataProvider(dataProvider);
 
         if (authenticatedUser.hasWritePermission(KONZERTE_GROUP)) {
@@ -101,7 +98,7 @@ public class KonzerteView extends VerticalLayout {
     }
 
     private void delete(KonzertDto dto) {
-        if (dto.datum().isBefore(today())) {
+        if (dto.datum() != null && dto.datum().isBefore(today())) {
             Notification.show("Vergangene Konzerte können nicht gelöscht werden.");
         } else {
             new ConfirmDialog("%s löschen?".formatted(dto.name()), "Sicher?",
@@ -118,6 +115,6 @@ public class KonzerteView extends VerticalLayout {
     }
 
     private void edit(KonzertDto dto) {
-        KonzertDialog.edit(konzerteService, kompositionService, dto, () -> dataProvider.refreshAll());
+        KonzertDialog.edit(konzerteService, kompositionService, dto, dataProvider::refreshAll);
     }
 }

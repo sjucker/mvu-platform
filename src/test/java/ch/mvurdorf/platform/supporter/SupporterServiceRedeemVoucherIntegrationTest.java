@@ -6,6 +6,7 @@ import ch.mvurdorf.platform.jooq.tables.daos.SupporterVoucherDao;
 import ch.mvurdorf.platform.jooq.tables.daos.VoucherDao;
 import ch.mvurdorf.platform.testing.AbstractIntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -56,7 +57,8 @@ class SupporterServiceRedeemVoucherIntegrationTest extends AbstractIntegrationTe
     }
 
     @Test
-    void redeemsValidVoucherOnlyOnce() {
+    @DisplayName("a valid voucher is redeemed only once")
+    void redeemVoucher_valid() {
         voucher("konzert-abcde", today(), null);
 
         var first = service.redeemVoucher(EXTERNAL_ID + ":konzert-abcde", "Scanner");
@@ -71,7 +73,8 @@ class SupporterServiceRedeemVoucherIntegrationTest extends AbstractIntegrationTe
     }
 
     @Test
-    void expiredVoucher() {
+    @DisplayName("an expired voucher is not redeemed")
+    void redeemVoucher_expired() {
         voucher("alt-abcde", today().minusDays(1), null);
 
         assertThat(service.redeemVoucher(EXTERNAL_ID + ":alt-abcde", "Scanner").status()).isEqualTo(EXPIRED);
@@ -79,7 +82,8 @@ class SupporterServiceRedeemVoucherIntegrationTest extends AbstractIntegrationTe
     }
 
     @Test
-    void voucherRequiringRecentPayment() {
+    @DisplayName("a voucher requiring a recent payment is only redeemed after such a payment")
+    void redeemVoucher_recentPayment() {
         voucher("paid-abcde", today().plusMonths(1), 12);
 
         assertThat(service.redeemVoucher(EXTERNAL_ID + ":paid-abcde", "Scanner").status()).isEqualTo(NOT_ELIGIBLE);
@@ -96,7 +100,8 @@ class SupporterServiceRedeemVoucherIntegrationTest extends AbstractIntegrationTe
     }
 
     @Test
-    void invalidQrCodes() {
+    @DisplayName("invalid QR codes are rejected without redeeming anything")
+    void redeemVoucher_invalidQrCode() {
         voucher("konzert-abcde", today(), null);
 
         assertThat(service.redeemVoucher(null, "Scanner").status()).isEqualTo(INVALID);

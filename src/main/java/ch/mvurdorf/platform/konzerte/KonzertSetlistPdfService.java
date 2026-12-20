@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static ch.mvurdorf.platform.utils.BigDecimalUtil.formatBigDecimal;
+import static java.util.Objects.requireNonNullElse;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 import static org.apache.pdfbox.pdmodel.common.PDRectangle.A4;
 import static org.apache.pdfbox.pdmodel.font.Standard14Fonts.FontName.HELVETICA;
@@ -36,7 +37,7 @@ public class KonzertSetlistPdfService {
         try (var document = new PDDocument();
              var out = new ByteArrayOutputStream()) {
             try (var writer = new Writer(document)) {
-                writer.text(konzert.name(), BOLD, 20, MARGIN, Color.BLACK);
+                writer.text(requireNonNullElse(konzert.name(), ""), BOLD, 20, MARGIN, Color.BLACK);
                 writer.text(konzert.dateTimeAndLocation(), REGULAR, 12, MARGIN, GREY);
                 writer.space(20);
 
@@ -70,7 +71,7 @@ public class KonzertSetlistPdfService {
 
         writer.ensureSpace(14 * 1.4f + 10 * 1.4f);
         writer.textAtCurrentLine(formatBigDecimal(entry.getMarschbuchNumber()), BOLD, 14, MARGIN);
-        writer.text(entry.getKompositionTitel(), BOLD, 14, textX, Color.BLACK);
+        writer.text(requireNonNullElse(entry.getKompositionTitel(), ""), BOLD, 14, textX, Color.BLACK);
 
         var details = new ArrayList<String>();
         if (isNotBlank(entry.getKompositionKomponist())) {
@@ -96,7 +97,7 @@ public class KonzertSetlistPdfService {
 
         Writer(PDDocument document) throws IOException {
             this.document = document;
-            newPage();
+            this.stream = addPage();
         }
 
         void space(float height) {
@@ -135,13 +136,18 @@ public class KonzertSetlistPdfService {
         }
 
         private void newPage() throws IOException {
-            if (stream != null) {
-                stream.close();
-            }
+            stream.close();
+            stream = addPage();
+        }
+
+        /**
+         * Adds a new page to the document, moves to its top and returns the content stream to draw on it.
+         */
+        private PDPageContentStream addPage() throws IOException {
             var page = new PDPage(A4);
             document.addPage(page);
-            stream = new PDPageContentStream(document, page);
             y = A4.getHeight() - MARGIN;
+            return new PDPageContentStream(document, page);
         }
 
         private static List<String> wrap(String text, PDFont font, float fontSize, float maxWidth) throws IOException {
@@ -164,9 +170,6 @@ public class KonzertSetlistPdfService {
          * Standard 14 fonts only support WinAnsiEncoding; replace anything else so rendering never fails.
          */
         private static String sanitize(String text, PDFont font) {
-            if (text == null) {
-                return "";
-            }
             var result = new StringBuilder();
             text.codePoints().forEach(cp -> {
                 var ch = Character.isWhitespace(cp) ? " " : Character.toString(cp);

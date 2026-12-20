@@ -4,6 +4,7 @@ import ch.mvurdorf.platform.config.PlatformProperties;
 import ch.mvurdorf.platform.service.QRCodeService;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -32,6 +33,7 @@ class SupporterLetterServiceTest {
                                                                               new PlatformProperties("https://platform", "https://support", false, "bcc@test.ch"));
 
     @Test
+    @DisplayName("the letter document adds letterhead, address, portal QR code and footer and embeds images")
     void letterDocument() {
         var document = service.letterDocument(HTML, supporter("Max", "Muster", "DE"));
 
@@ -48,6 +50,7 @@ class SupporterLetterServiceTest {
     }
 
     @Test
+    @DisplayName("letters are rendered into a PDF with one page per supporter")
     void letters() throws Exception {
         var pdf = service.letters(HTML, List.of(supporter("Max", "Muster", "CH"), supporter("Anna", "Beispiel", null)));
 

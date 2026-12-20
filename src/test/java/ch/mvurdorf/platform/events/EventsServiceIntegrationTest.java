@@ -7,6 +7,7 @@ import ch.mvurdorf.platform.jooq.tables.daos.LoginDao;
 import ch.mvurdorf.platform.testing.AbstractIntegrationTest;
 import com.vaadin.flow.data.provider.Query;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalTime;
@@ -38,7 +39,8 @@ class EventsServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void deletePermanentlyWithoutPreviousVersions() {
+    @DisplayName("permanently deleting an event without previous versions removes it and its absences")
+    void delete_permanently() {
         eventsService.insert(event("Probe"), "test");
         var event = currentEvent();
         eventsService.updateEventAbsenzenForUser(loginId, event.id(), AbsenzState.POSITIVE, null);
@@ -50,7 +52,8 @@ class EventsServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void deletePermanentlyWithMultiplePreviousVersions() {
+    @DisplayName("permanently deleting an event removes all its previous versions and absences")
+    void delete_permanentlyPreviousVersions() {
         eventsService.insert(event("Probe"), "test");
         updateWithTrackChanges("Probe 2");
         updateWithTrackChanges("Probe 3");
@@ -65,7 +68,8 @@ class EventsServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void deletePermanentlyWithOutdatedVersion() {
+    @DisplayName("permanently deleting an outdated version removes all versions and absences")
+    void delete_permanentlyOutdatedVersion() {
         eventsService.insert(event("Probe"), "test");
         var outdatedEvent = currentEvent();
         updateWithTrackChanges("Probe 2");
@@ -80,7 +84,8 @@ class EventsServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void deletePermanentlyKeepsOtherEvents() {
+    @DisplayName("permanently deleting an event keeps other events")
+    void delete_permanentlyKeepsOthers() {
         eventsService.insert(event("Andere Probe"), "test");
         var otherEvent = currentEvent();
         updateWithTrackChanges("Andere Probe 2");
@@ -94,7 +99,8 @@ class EventsServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void deleteTraceableMarksOnlyCurrentVersionAsDeleted() {
+    @DisplayName("a traceable delete marks only the current version as deleted")
+    void delete_traceable() {
         eventsService.insert(event("Probe"), "test");
         updateWithTrackChanges("Probe 2");
         var event = currentEvent();

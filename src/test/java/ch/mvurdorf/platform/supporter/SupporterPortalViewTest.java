@@ -8,6 +8,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.tabs.TabSheet;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -43,7 +44,8 @@ class SupporterPortalViewTest extends BrowserlessTest {
     };
 
     @Test
-    void vouchersAsCards() {
+    @DisplayName("shows the vouchers as cards")
+    void setParameter_vouchersAsCards() {
         supporter = supporter(List.of(OPEN, REDEEMED, EXPIRED));
         open("uuid-1");
 
@@ -57,7 +59,8 @@ class SupporterPortalViewTest extends BrowserlessTest {
     }
 
     @Test
-    void supporterNotFound() {
+    @DisplayName("shows a message when the supporter is not found")
+    void setParameter_notFound() {
         supporter = supporter(List.of(OPEN));
         open("unknown");
 

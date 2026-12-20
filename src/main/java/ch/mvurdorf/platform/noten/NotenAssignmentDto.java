@@ -2,10 +2,9 @@ package ch.mvurdorf.platform.noten;
 
 import ch.mvurdorf.platform.common.Instrument;
 import ch.mvurdorf.platform.common.Stimme;
-import jakarta.annotation.Nullable;
-import jakarta.validation.constraints.NotNull;
+import org.jspecify.annotations.Nullable;
 
-public record NotenAssignmentDto(@NotNull Instrument instrument,
+public record NotenAssignmentDto(Instrument instrument,
                                  @Nullable Stimme stimme) {
 
     public String getDescription() {

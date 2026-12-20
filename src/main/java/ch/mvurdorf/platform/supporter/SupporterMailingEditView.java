@@ -43,6 +43,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility.TextColor;
 import com.vaadin.flow.theme.lumo.LumoUtility.Whitespace;
 import jakarta.annotation.security.RolesAllowed;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 
 import java.io.ByteArrayInputStream;
 import java.util.List;
@@ -62,6 +63,7 @@ import static com.vaadin.flow.component.icon.VaadinIcon.DOWNLOAD_ALT;
 import static com.vaadin.flow.component.icon.VaadinIcon.ENVELOPE;
 import static com.vaadin.flow.component.icon.VaadinIcon.EYE;
 import static com.vaadin.flow.component.icon.VaadinIcon.TRASH;
+import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
 @Slf4j
@@ -93,13 +95,13 @@ public class SupporterMailingEditView extends VerticalLayout implements HasUrlPa
 
     private final HorizontalLayout attachmentInfo = new HorizontalLayout();
 
-    private Long mailingId;
+    private @Nullable Long mailingId;
     // the attachment is only stored when the mailing is saved
-    private String savedAttachmentName;
-    private MailAttachment pendingAttachment;
+    private @Nullable String savedAttachmentName;
+    private @Nullable MailAttachment pendingAttachment;
     private boolean attachmentChanged;
     private List<Recipient> recipients = List.of();
-    private String previewHtml;
+    private @Nullable String previewHtml;
     private boolean loading;
 
     public SupporterMailingEditView(SupporterMailingService supporterMailingService,
@@ -113,7 +115,7 @@ public class SupporterMailingEditView extends VerticalLayout implements HasUrlPa
     }
 
     @Override
-    public void setParameter(BeforeEvent event, @OptionalParameter Long id) {
+    public void setParameter(BeforeEvent event, @OptionalParameter @Nullable Long id) {
         removeAll();
         var mailing = id == null ? null : supporterMailingService.find(id).orElse(null);
         if (id != null && mailing == null) {
@@ -140,7 +142,7 @@ public class SupporterMailingEditView extends VerticalLayout implements HasUrlPa
         }
     }
 
-    private HorizontalLayout createHeader(SupporterMailingDto mailing, boolean readOnly) {
+    private HorizontalLayout createHeader(@Nullable SupporterMailingDto mailing, boolean readOnly) {
         var back = secondaryButton("Mailings", () -> UI.getCurrent().navigate(SupporterMailingView.class));
         back.setIcon(ARROW_LEFT.create());
         var title = new H3(mailing == null ? "Neues Mailing" : mailing.subject());
@@ -233,7 +235,7 @@ public class SupporterMailingEditView extends VerticalLayout implements HasUrlPa
                                                                              SupporterMailingTemplate.NACHNAME, SupporterMailingTemplate.PORTAL_LINK));
     }
 
-    private VerticalLayout createContent(SupporterMailingDto mailing, boolean readOnly) {
+    private VerticalLayout createContent(@Nullable SupporterMailingDto mailing, boolean readOnly) {
         subject.setValue(mailing != null ? mailing.subject() : "");
         subject.setReadOnly(readOnly);
         mjml.setValue(mailing != null ? mailing.mjml() : SupporterMailingTemplate.EXAMPLE_CONTENT);
@@ -244,7 +246,7 @@ public class SupporterMailingEditView extends VerticalLayout implements HasUrlPa
         return content;
     }
 
-    private VerticalLayout createAttachment(SupporterMailingDto mailing, boolean readOnly) {
+    private VerticalLayout createAttachment(@Nullable SupporterMailingDto mailing, boolean readOnly) {
         savedAttachmentName = mailing != null ? mailing.attachmentName() : null;
         pendingAttachment = null;
         attachmentChanged = false;
@@ -285,7 +287,7 @@ public class SupporterMailingEditView extends VerticalLayout implements HasUrlPa
         var pending = attachmentChanged ? pendingAttachment : null;
         var id = mailingId;
         attachmentInfo.add(new Anchor(DownloadHandler.fromInputStream(_ -> {
-            var file = pending != null ? pending : supporterMailingService.attachment(id).orElseThrow();
+            var file = pending != null ? pending : supporterMailingService.attachment(requireNonNull(id)).orElseThrow();
             return new DownloadResponse(new ByteArrayInputStream(file.data()), file.fileName(), file.contentType(), file.data().length);
         }), DOWNLOAD, name));
         if (!readOnly) {

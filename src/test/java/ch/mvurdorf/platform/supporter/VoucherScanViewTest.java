@@ -10,6 +10,7 @@ import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -56,21 +57,22 @@ class VoucherScanViewTest extends BrowserlessTest {
     }
 
     @Test
-    void startsScannerOnAttach() {
+    void onAttach() {
         assertThat(executedJavaScript()).anySatisfy(js -> assertThat(js).contains("mvuVoucherScanner.start"));
         assertThat(result().isVisible()).isFalse();
         assertThat(videoContainer().isVisible()).isTrue();
     }
 
     @Test
-    void stopsScannerOnDetach() {
+    void onDetach() {
         UI.getCurrent().remove(view);
 
         assertThat(executedJavaScript()).anySatisfy(js -> assertThat(js).contains("mvuVoucherScanner.stop"));
     }
 
     @Test
-    void redeemed() {
+    @DisplayName("shows a redeemed voucher and hides the camera")
+    void onQrCode_redeemed() {
         redemptionResult = redemption(REDEEMED, null, null);
 
         view.onQrCode("qr-text");
@@ -83,7 +85,8 @@ class VoucherScanViewTest extends BrowserlessTest {
     }
 
     @Test
-    void alreadyRedeemed() {
+    @DisplayName("shows when and by whom an already redeemed voucher was redeemed")
+    void onQrCode_alreadyRedeemed() {
         redemptionResult = redemption(ALREADY_REDEEMED, LocalDateTime.of(2026, 3, 1, 19, 30), "Kasse");
 
         view.onQrCode("qr-text");
@@ -93,7 +96,8 @@ class VoucherScanViewTest extends BrowserlessTest {
     }
 
     @Test
-    void alreadyRedeemedByUnknown() {
+    @DisplayName("shows a dash as redeemer of an already redeemed voucher without redeemer")
+    void onQrCode_alreadyRedeemedByUnknown() {
         redemptionResult = redemption(ALREADY_REDEEMED, LocalDateTime.of(2026, 3, 1, 19, 30), null);
 
         view.onQrCode("qr-text");
@@ -102,7 +106,8 @@ class VoucherScanViewTest extends BrowserlessTest {
     }
 
     @Test
-    void expired() {
+    @DisplayName("shows an expired voucher with its validity date")
+    void onQrCode_expired() {
         redemptionResult = redemption(EXPIRED, null, null);
 
         view.onQrCode("qr-text");
@@ -112,7 +117,8 @@ class VoucherScanViewTest extends BrowserlessTest {
     }
 
     @Test
-    void notEligible() {
+    @DisplayName("shows a voucher as not eligible when the supporter has not paid in time")
+    void onQrCode_notEligible() {
         redemptionResult = redemption(NOT_ELIGIBLE, null, null);
 
         view.onQrCode("qr-text");
@@ -122,7 +128,8 @@ class VoucherScanViewTest extends BrowserlessTest {
     }
 
     @Test
-    void invalid() {
+    @DisplayName("shows an invalid QR code")
+    void onQrCode_invalid() {
         redemptionResult = VoucherRedemptionDto.invalid();
 
         view.onQrCode("garbage");
@@ -132,7 +139,8 @@ class VoucherScanViewTest extends BrowserlessTest {
     }
 
     @Test
-    void error() {
+    @DisplayName("shows an error and the next button when the redemption fails")
+    void onQrCode_error() {
         redemptionFailure = new IllegalStateException("boom");
 
         view.onQrCode("qr-text");
@@ -143,7 +151,8 @@ class VoucherScanViewTest extends BrowserlessTest {
     }
 
     @Test
-    void nextResumesScanner() {
+    @DisplayName("next voucher clears the result and resumes the scanner")
+    void next() {
         redemptionResult = redemption(REDEEMED, null, null);
         view.onQrCode("qr-text");
 
@@ -156,7 +165,7 @@ class VoucherScanViewTest extends BrowserlessTest {
     }
 
     @Test
-    void cameraError() {
+    void onCameraError() {
         view.onCameraError("NotAllowedError");
 
         assertThat(test(find(Notification.class).last()).getText())

@@ -6,7 +6,6 @@ import com.google.firebase.auth.FirebaseAuthException;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.grid.dataview.GridListDataView;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -37,10 +36,9 @@ class UsersView extends VerticalLayout {
     private final UsersService usersService;
     private final AuthenticatedUser authenticatedUser;
 
-    private HorizontalLayout controls;
-    private Grid<UserDto> grid;
-    private GridListDataView<UserDto> dataView;
-    private Checkbox activeUsersOnly;
+    private final HorizontalLayout controls = new HorizontalLayout();
+    private final Grid<UserDto> grid = new Grid<>();
+    private final Checkbox activeUsersOnly = new Checkbox("nur Aktive");
 
     public UsersView(UsersService usersService, AuthenticatedUser authenticatedUser) {
         this.usersService = usersService;
@@ -53,7 +51,6 @@ class UsersView extends VerticalLayout {
     }
 
     private void createControls() {
-        controls = new HorizontalLayout();
         controls.setAlignItems(Alignment.CENTER);
         controls.setJustifyContentMode(JustifyContentMode.BETWEEN);
         controls.setWidthFull();
@@ -69,14 +66,12 @@ class UsersView extends VerticalLayout {
                                                                                           () -> Notification.show("User konnte nicht erstellt werden.")))));
         }
 
-        activeUsersOnly = new Checkbox("nur Aktive");
         activeUsersOnly.setValue(true);
-        activeUsersOnly.addValueChangeListener(_ -> dataView.setFilter(dataFilter()));
+        activeUsersOnly.addValueChangeListener(_ -> grid.getListDataView().setFilter(dataFilter()));
         controls.add(activeUsersOnly);
     }
 
     private void createGrid() {
-        grid = new Grid<>();
         grid.addThemeVariants(LUMO_COLUMN_BORDERS, LUMO_COMPACT);
         grid.setHeightFull();
 
@@ -93,8 +88,7 @@ class UsersView extends VerticalLayout {
     }
 
     private void setGridItems() {
-        dataView = grid.setItems(usersService.findAll());
-        dataView.setFilter(dataFilter());
+        grid.setItems(usersService.findAll()).setFilter(dataFilter());
     }
 
     private void edit(UserDto item) {
