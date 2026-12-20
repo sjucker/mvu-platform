@@ -1,6 +1,7 @@
 package ch.mvurdorf.platform.ui;
 
 import ch.mvurdorf.platform.ui.StyleUtility.IconStyle;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.html.Image;
@@ -8,12 +9,15 @@ import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.timepicker.TimePicker;
 import com.vaadin.flow.function.ValueProvider;
+import com.vaadin.flow.server.StreamRegistration;
+import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.server.streams.DownloadHandler;
 import com.vaadin.flow.server.streams.DownloadResponse;
 import com.vaadin.flow.theme.lumo.LumoUtility.IconSize;
 
 import java.io.ByteArrayInputStream;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 
 import static ch.mvurdorf.platform.utils.FormatUtil.LOCALE;
@@ -76,6 +80,28 @@ public final class ComponentUtil {
         var timePicker = new TimePicker(label);
         timePicker.setLocale(LOCALE);
         return timePicker;
+    }
+
+    /**
+     * Opens the given content as a download in a new browser tab. The download is registered with the session only
+     * until it was served once, so the (possibly large) content does not stay in memory for the rest of the session.
+     *
+     * @param contentType content type, or null to derive it from the file name
+     */
+    public static void openDownload(byte[] content, String fileName, String contentType) {
+        var registration = new AtomicReference<StreamRegistration>();
+        var delegate = DownloadHandler.fromInputStream(_ -> new DownloadResponse(new ByteArrayInputStream(content),
+                                                                                 fileName, contentType, content.length));
+        DownloadHandler oneShot = event -> {
+            try {
+                delegate.handleDownloadRequest(event);
+            } finally {
+                // the download request does not hold the session lock, so unregister via access()
+                event.getSession().access(() -> registration.get().unregister());
+            }
+        };
+        registration.set(VaadinSession.getCurrent().getResourceRegistry().registerResource(oneShot));
+        UI.getCurrent().getPage().open(registration.get().getResourceUri().toString());
     }
 
     public static <T> ValueProvider<T, Image> image(Function<T, String> name, Function<T, byte[]> bytes) {

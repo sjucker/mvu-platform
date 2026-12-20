@@ -9,11 +9,8 @@ import ch.mvurdorf.platform.jooq.tables.daos.NotenPdfDao;
 import ch.mvurdorf.platform.service.StorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.pdfbox.Loader;
-import org.apache.pdfbox.io.RandomAccessRead;
 import org.apache.pdfbox.io.RandomAccessReadBuffer;
 import org.apache.pdfbox.multipdf.PDFMergerUtility;
-import org.apache.pdfbox.pdmodel.PDDocument;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Records;
@@ -133,28 +130,15 @@ public class NotenService {
             var pdfMergerUtility = new PDFMergerUtility();
             pdfMergerUtility.setDestinationStream(out);
 
+            // the merger parses the sources itself, so the stored bytes are added as they are (no parse + re-save)
             for (var notenId : notenIds) {
-                var pdf = storageService.read(notenId);
-                try (var document = Loader.loadPDF(pdf)) {
-                    pdfMergerUtility.addSource(getRandomAccessRead(document));
-                }
+                pdfMergerUtility.addSource(new RandomAccessReadBuffer(storageService.read(notenId)));
             }
 
             pdfMergerUtility.mergeDocuments(createMemoryOnlyStreamCache());
             return out.toByteArray();
         } catch (IOException e) {
             log.error("could not export PDFs", e);
-            throw new UncheckedIOException(e);
-        }
-    }
-
-    private RandomAccessRead getRandomAccessRead(PDDocument document) {
-        try {
-            var out = new ByteArrayOutputStream();
-            document.save(out);
-            return new RandomAccessReadBuffer(out.toByteArray());
-        } catch (IOException e) {
-            log.error("error writing the PDF", e);
             throw new UncheckedIOException(e);
         }
     }

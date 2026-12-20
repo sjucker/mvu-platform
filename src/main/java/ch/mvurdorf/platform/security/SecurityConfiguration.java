@@ -33,6 +33,8 @@ import org.springframework.security.web.webauthn.management.UserCredentialReposi
 import java.net.URI;
 import java.time.Duration;
 
+import static ch.mvurdorf.platform.security.LoginService.Permission.WRITE;
+import static ch.mvurdorf.platform.security.LoginService.USERS_GROUP;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 
@@ -64,6 +66,8 @@ public class SecurityConfiguration {
                                                          .requestMatchers(PathRequest.toStaticResources()
                                                                                      .atCommonLocations()).permitAll()
                                                          .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
+                                                         // a heap dump contains secrets and personal data, so only user admins may create one
+                                                         .requestMatchers("/actuator/heapdump").hasAuthority(LoginService.Permission.getRole(USERS_GROUP, WRITE))
                                                          // the WebAuthnRegistrationFilter runs after the AuthorizationFilter
                                                          // and Vaadin denies any non-Vaadin request by default;
                                                          // a remember-me login must not be enough to enroll a passkey

@@ -13,10 +13,8 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -37,7 +35,7 @@ import static org.apache.poi.ss.usermodel.IndexedColors.LIGHT_GREEN;
 public class AbsenzenExportService {
     private final DSLContext jooqDsl;
 
-    public InputStream export(LocalDate fromDate, LocalDate toDate) throws IOException {
+    public byte[] export(LocalDate fromDate, LocalDate toDate) throws IOException {
         log.info("exporting absenzen from {} to {}", fromDate, toDate);
 
         var users = findActiveUsers();
@@ -55,7 +53,7 @@ public class AbsenzenExportService {
 
             var stream = new ByteArrayOutputStream();
             workbook.write(stream);
-            return new ByteArrayInputStream(stream.toByteArray());
+            return stream.toByteArray();
         }
     }
 
