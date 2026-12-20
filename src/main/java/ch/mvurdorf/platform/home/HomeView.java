@@ -8,6 +8,7 @@ import ch.mvurdorf.platform.repertoire.RepertoireService;
 import ch.mvurdorf.platform.repertoire.RepertoireType;
 import ch.mvurdorf.platform.security.AuthenticatedUser;
 import ch.mvurdorf.platform.ui.CardContainer;
+import ch.mvurdorf.platform.ui.ClipboardJs;
 import ch.mvurdorf.platform.ui.EventCard;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -131,9 +132,7 @@ public class HomeView extends VerticalLayout {
                             .addThemeVariants(LUMO_SUCCESS));
         copyButton.addThemeVariants(LUMO_TERTIARY);
         copyButton.setTooltipText("URL kopieren");
-        // Copy synchronously inside the browser click gesture. Safari rejects clipboard
-        // writes that happen after a server round-trip (lost transient activation).
-        copyButton.getElement().executeJs("this.addEventListener('click', () => navigator.clipboard.writeText($0.value))", urlField.getElement());
+        copyButton.getElement().executeJs(ClipboardJs.class).copyValueOnClick(urlField.getElement());
 
         var urlRow = new HorizontalLayout(urlField, copyButton);
         urlRow.setWidthFull();

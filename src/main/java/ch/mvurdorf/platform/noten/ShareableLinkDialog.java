@@ -2,6 +2,7 @@ package ch.mvurdorf.platform.noten;
 
 import ch.mvurdorf.platform.common.Instrument;
 import ch.mvurdorf.platform.config.PlatformProperties;
+import ch.mvurdorf.platform.ui.ClipboardJs;
 import ch.mvurdorf.platform.ui.ComponentUtil;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.MultiSelectComboBox;
@@ -94,10 +95,8 @@ public class ShareableLinkDialog extends Dialog {
         urlField.setReadOnly(true);
         urlField.setWidthFull();
 
-        var copyButton = new Button(COPY.create(), _ -> {
-            urlField.getElement().executeJs("navigator.clipboard.writeText($0)", urlField.getValue());
-            Notification.show("In die Zwischenablage kopiert");
-        });
+        var copyButton = new Button(COPY.create(), _ -> Notification.show("In die Zwischenablage kopiert"));
+        copyButton.getElement().executeJs(ClipboardJs.class).copyValueOnClick(urlField.getElement());
         copyButton.setTooltipText("In die Zwischenablage kopieren");
 
         var urlLayout = new HorizontalLayout(urlField, copyButton);

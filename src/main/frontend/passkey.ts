@@ -27,7 +27,7 @@ async function post(url: string, csrfHeader: string, csrfToken: string, body?: u
   return response.json();
 }
 
-async function login(csrfHeader: string, csrfToken: string): Promise<void> {
+export async function login(csrfHeader: string, csrfToken: string): Promise<void> {
   const options = await post('webauthn/authenticate/options', csrfHeader, csrfToken);
   const credential = (await navigator.credentials.get({
     publicKey: {
@@ -57,7 +57,7 @@ async function login(csrfHeader: string, csrfToken: string): Promise<void> {
   window.location.href = result.redirectUrl;
 }
 
-async function register(csrfHeader: string, csrfToken: string, label: string): Promise<void> {
+export async function register(csrfHeader: string, csrfToken: string, label: string): Promise<void> {
   const options = await post('webauthn/register/options', csrfHeader, csrfToken);
   const credential = (await navigator.credentials.create({
     publicKey: {
@@ -91,8 +91,6 @@ async function register(csrfHeader: string, csrfToken: string, label: string): P
   }
 }
 
-function isSupported(): boolean {
+export function isSupported(): boolean {
   return !!window.PublicKeyCredential;
 }
-
-(window as any).mvuPasskey = { login, register, isSupported };

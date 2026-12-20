@@ -3,7 +3,6 @@ package ch.mvurdorf.platform.users;
 import ch.mvurdorf.platform.security.AuthenticatedUser;
 import ch.mvurdorf.platform.security.PasskeyService;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
-import com.vaadin.flow.component.dependency.JsModule;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
@@ -27,7 +26,6 @@ import static com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment.BA
 @PageTitle("Passkeys")
 @Route("passkeys")
 @PermitAll
-@JsModule("./passkey.ts")
 public class PasskeyView extends VerticalLayout {
 
     private final AuthenticatedUser authenticatedUser;

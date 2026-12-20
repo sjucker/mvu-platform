@@ -3,7 +3,6 @@ package ch.mvurdorf.platform.ui;
 import ch.mvurdorf.platform.security.AuthenticatedUser;
 import ch.mvurdorf.platform.security.PasskeyService;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.dependency.JsModule;
 import com.vaadin.flow.component.icon.SvgIcon;
 import com.vaadin.flow.component.login.LoginI18n;
 import com.vaadin.flow.component.login.LoginOverlay;
@@ -20,7 +19,6 @@ import static com.vaadin.flow.component.notification.Notification.Position.TOP_C
 import static org.vaadin.lineawesome.LineAwesomeIconUrl.FINGERPRINT_SOLID;
 
 @AnonymousAllowed
-@JsModule("./passkey.ts")
 @PageTitle("Login")
 @Route(value = "login")
 public class LoginView extends LoginOverlay implements BeforeEnterObserver {
