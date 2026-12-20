@@ -27,7 +27,7 @@ public final class StaticImages {
      * @return the image, if src links to a static image of the platform
      */
     public static Optional<Image> find(String src, String baseUrl) {
-        if (src == null || baseUrl == null || !src.startsWith(baseUrl + "/images/")) {
+        if (!src.startsWith(baseUrl + "/images/")) {
             return Optional.empty();
         }
         return load(src.substring(baseUrl.length()));

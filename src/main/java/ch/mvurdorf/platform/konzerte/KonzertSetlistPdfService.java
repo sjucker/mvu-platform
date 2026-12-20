@@ -165,9 +165,6 @@ public class KonzertSetlistPdfService {
          * Standard 14 fonts only support WinAnsiEncoding; replace anything else so rendering never fails.
          */
         private static String sanitize(String text, PDFont font) {
-            if (text == null) {
-                return "";
-            }
             var result = new StringBuilder();
             text.codePoints().forEach(cp -> {
                 var ch = Character.isWhitespace(cp) ? " " : Character.toString(cp);
