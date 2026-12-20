@@ -2,6 +2,7 @@ package ch.mvurdorf.platform.konzerte;
 
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -17,7 +18,8 @@ class KonzertSetlistPdfServiceTest {
     private final KonzertSetlistPdfService service = new KonzertSetlistPdfService();
 
     @Test
-    void exportSetlist() throws Exception {
+    @DisplayName("the setlist PDF contains the concert and its entries")
+    void exportSetlist_content() throws Exception {
         var entries = new ArrayList<KonzertEntryDto>();
         entries.add(entry(0, new BigDecimal("12"), 1L, "Märchenwald", "Jürg Müller", "Zoë Arrangeur", false));
         entries.add(placeholder(1, "Pause"));
@@ -35,7 +37,8 @@ class KonzertSetlistPdfServiceTest {
     }
 
     @Test
-    void exportSetlistWrapsAndPaginatesLongLists() throws Exception {
+    @DisplayName("long setlists are wrapped and paginated")
+    void exportSetlist_pagination() throws Exception {
         var entries = new ArrayList<KonzertEntryDto>();
         for (int i = 0; i < 60; i++) {
             entries.add(entry(i, null, (long) i, "Ein sehr langer Titel ".repeat(6) + i, "Komponist", null, false));

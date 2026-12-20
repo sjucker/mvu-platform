@@ -1,5 +1,6 @@
 package ch.mvurdorf.platform.supporter;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -9,6 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SupporterMailingTemplateTest {
 
     @Test
+    @DisplayName("placeholders are replaced with HTML-escaped supporter values")
     void personalize() {
         var supporter = new SupporterDto(1L, SupporterType.GOENNER, 1000001L, "uuid-1", null, "Anna & Co", "<Muster>",
                                          null, null, null, null, null, null, null, null, null, false, false, null, List.of(), List.of());

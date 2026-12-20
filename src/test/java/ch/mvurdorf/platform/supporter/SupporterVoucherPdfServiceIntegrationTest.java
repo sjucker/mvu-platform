@@ -9,6 +9,7 @@ import ch.mvurdorf.platform.testing.AbstractIntegrationTest;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -41,6 +42,7 @@ class SupporterVoucherPdfServiceIntegrationTest extends AbstractIntegrationTest 
     }
 
     @Test
+    @DisplayName("prefixes leave out expired vouchers and other types, latest validity first")
     void prefixes() {
         supporterService.createVouchers("old", "Jahreskonzert 2025", today().minusDays(1), GOENNER, null);
         supporterService.createVouchers("jako27", "Jahreskonzert 2027", today().plusMonths(2), GOENNER, null);
@@ -56,6 +58,7 @@ class SupporterVoucherPdfServiceIntegrationTest extends AbstractIntegrationTest 
     }
 
     @Test
+    @DisplayName("export creates a PDF with the matching vouchers, or nothing for an unknown prefix")
     void export() throws Exception {
         var muster = supporter(GOENNER, "Max", "Muster", true);
         payment(muster, 1);
@@ -77,6 +80,7 @@ class SupporterVoucherPdfServiceIntegrationTest extends AbstractIntegrationTest 
     }
 
     @Test
+    @DisplayName("the voucher QR code is a valid PNG encoding the external id and voucher code")
     void qrCode() throws Exception {
         var voucher = new SupporterVoucherDto("jako27-ab3x9", "Gratis Getränk", today(), null, null, null, "jako27", GOENNER);
 

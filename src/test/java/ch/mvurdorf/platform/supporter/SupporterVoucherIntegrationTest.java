@@ -8,6 +8,7 @@ import ch.mvurdorf.platform.jooq.tables.pojos.SupporterVoucher;
 import ch.mvurdorf.platform.service.MailService;
 import ch.mvurdorf.platform.testing.AbstractIntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -35,7 +36,8 @@ class SupporterVoucherIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void vouchersAreSelectableByPrefixAndType() {
+    @DisplayName("vouchers are created for existing and new supporters and are selectable by prefix and type")
+    void createVouchers_byPrefixAndType() {
         create(PASSIVMITGLIED, "Existing");
         create(GOENNER, "Goenner");
 
@@ -53,7 +55,8 @@ class SupporterVoucherIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void prefixIsRequiredAndUniquePerType() {
+    @DisplayName("the voucher prefix is required and unique per supporter type, ignoring case")
+    void createVouchers_invalidPrefix() {
         create(PASSIVMITGLIED, "Existing");
         service.createVouchers("bar", "Bar", today().plusMonths(1), PASSIVMITGLIED, null);
 

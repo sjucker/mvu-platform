@@ -15,6 +15,7 @@ import ch.mvurdorf.platform.testing.AbstractIntegrationTest;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
@@ -85,7 +86,8 @@ class SupporterMailingServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void recipientsByTypeAndPayment() {
+    @DisplayName("recipients are filtered by supporter type, recent payment and communication channel")
+    void recipients() {
         var recentPassiv = supporter(PASSIVMITGLIED, "Recent", "recent@test.ch", true, false);
         payment(recentPassiv, 3);
         var oldPassiv = supporter(PASSIVMITGLIED, "Old", "old@test.ch", true, false);
@@ -105,7 +107,8 @@ class SupporterMailingServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void saveSendAndLetters() {
+    @DisplayName("a saved mailing is rendered into the template, sent once to all email and post recipients and can no longer be changed or deleted")
+    void send_savedMailing() {
         supporter(PASSIVMITGLIED, "Email", "email@test.ch", true, false);
         supporter(PASSIVMITGLIED, "Both", "both@test.ch", true, true);
         supporter(PASSIVMITGLIED, "Letter", null, false, false);
@@ -138,7 +141,8 @@ class SupporterMailingServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void invalidContentIsNotSent() {
+    @DisplayName("a mailing with invalid MJML content is not sent and can still be fixed")
+    void send_invalidContent() {
         supporter(PASSIVMITGLIED, "Email", "email@test.ch", true, false);
         var id = service.save(null, "Betreff", "<mj-foo/>", SupporterMailingFilter.defaultFilter(), "tester");
         var valid = mjmlResult;
@@ -159,6 +163,7 @@ class SupporterMailingServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    @DisplayName("unsent emails of a sent mailing are dispatched again, drafts are rejected")
     void sendUnsent() {
         supporter(PASSIVMITGLIED, "Email", "email@test.ch", true, false);
         supporter(PASSIVMITGLIED, "Letter", null, false, false);
@@ -173,7 +178,8 @@ class SupporterMailingServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void attachment() {
+    @DisplayName("the attachment of a draft mailing can be replaced and removed, but not after sending")
+    void updateAttachment() {
         var id = service.save(null, "Betreff", "<mj-section/>", SupporterMailingFilter.defaultFilter(), "tester");
         assertThat(service.find(id).orElseThrow().attachmentName()).isNull();
         assertThat(service.attachment(id)).isEmpty();
@@ -198,7 +204,8 @@ class SupporterMailingServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void lettersOfSentMailing() throws Exception {
+    @DisplayName("letters of a sent mailing contain one page per post recipient")
+    void letters() throws Exception {
         supporter(PASSIVMITGLIED, "Both", "both@test.ch", true, true);
         supporter(PASSIVMITGLIED, "Letter", null, false, false);
         supporter(PASSIVMITGLIED, "Email", "email@test.ch", true, false);

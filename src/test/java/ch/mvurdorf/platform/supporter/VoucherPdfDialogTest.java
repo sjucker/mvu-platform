@@ -10,6 +10,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.IntegerField;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -54,7 +55,8 @@ class VoucherPdfDialogTest extends BrowserlessTest {
     }
 
     @Test
-    void prefixesOfSelectedType() {
+    @DisplayName("offers only the prefixes of the selected type")
+    void show_prefixesOfType() {
         assertThat(test(prefix()).getSuggestions()).containsExactly("passiv (Nur Passivmitglieder)");
 
         test(prefix()).selectItem("passiv (Nur Passivmitglieder)");
@@ -65,7 +67,8 @@ class VoucherPdfDialogTest extends BrowserlessTest {
     }
 
     @Test
-    void prefixIsRequired() {
+    @DisplayName("prefix is required for the export")
+    void export_prefixRequired() {
         test(button("PDF erstellen")).click();
 
         assertThat(prefix().isInvalid()).isTrue();
@@ -75,7 +78,8 @@ class VoucherPdfDialogTest extends BrowserlessTest {
     }
 
     @Test
-    void invalidMonthsAreNotExported() {
+    @DisplayName("invalid months are not exported")
+    void export_invalidMonths() {
         test(prefix()).selectItem("passiv (Nur Passivmitglieder)");
         test(find(IntegerField.class).single()).setValue(0);
 
@@ -86,7 +90,8 @@ class VoucherPdfDialogTest extends BrowserlessTest {
     }
 
     @Test
-    void export() {
+    @DisplayName("exports with the selected options and opens the download")
+    void export_allOptions() {
         test(type()).selectItem("Gönner");
         test(prefix()).selectItem("fest (Sommerfest)");
         test(find(IntegerField.class).single()).setValue(12);
@@ -102,7 +107,8 @@ class VoucherPdfDialogTest extends BrowserlessTest {
     }
 
     @Test
-    void exportWithDefaults() {
+    @DisplayName("exports with the default options")
+    void export_defaults() {
         test(prefix()).selectItem("passiv (Nur Passivmitglieder)");
 
         test(button("PDF erstellen")).click();
@@ -111,7 +117,8 @@ class VoucherPdfDialogTest extends BrowserlessTest {
     }
 
     @Test
-    void nothingFound() {
+    @DisplayName("shows a notification when no vouchers are found")
+    void export_nothingFound() {
         exportResult = Optional.empty();
         test(prefix()).selectItem("passiv (Nur Passivmitglieder)");
 
@@ -122,7 +129,8 @@ class VoucherPdfDialogTest extends BrowserlessTest {
     }
 
     @Test
-    void exportFails() {
+    @DisplayName("shows a notification when the export fails")
+    void export_fails() {
         exportFailure = new IllegalStateException("boom");
         test(prefix()).selectItem("passiv (Nur Passivmitglieder)");
 
@@ -133,7 +141,8 @@ class VoucherPdfDialogTest extends BrowserlessTest {
     }
 
     @Test
-    void cancel() {
+    @DisplayName("cancel closes the dialog without exporting")
+    void show_cancel() {
         test(button("Abbrechen")).click();
 
         assertThat(dialog.isOpened()).isFalse();

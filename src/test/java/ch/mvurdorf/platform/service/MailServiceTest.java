@@ -5,6 +5,7 @@ import jakarta.mail.Multipart;
 import jakarta.mail.Part;
 import jakarta.mail.internet.MimeBodyPart;
 import jakarta.mail.internet.MimeMessage;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mock.env.MockEnvironment;
@@ -30,7 +31,8 @@ class MailServiceTest {
                                                             new PlatformProperties("https://platform", "https://support", false, "bcc@test.ch"));
 
     @Test
-    void supporterMailingWithInlineImagesAndAttachment() throws Exception {
+    @DisplayName("known platform images are embedded inline once and the attachment is added")
+    void sendSupporterMailing() throws Exception {
         var html = """
                 <html><body>
                 <img height="auto" src="https://platform/images/mailing/letterhead.png" width="580">

@@ -8,6 +8,7 @@ import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextField;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -48,7 +49,8 @@ class VouchersDialogTest {
     }
 
     @Test
-    void prefixIsRequired() {
+    @DisplayName("prefix is required")
+    void create_prefixRequired() {
         save();
         assertRejected("Code-Prefix eingeben");
         prefix.setValue("  ");
@@ -57,8 +59,9 @@ class VouchersDialogTest {
     }
 
     @Test
+    @DisplayName("prefix must not be used yet for the selected type")
     @SuppressWarnings("unchecked")
-    void prefixMustBeUnusedForType() {
+    void create_prefixInUse() {
         prefix.setValue(" bar ");
         save();
         assertRejected("Code-Prefix wird für Passivmitglied bereits verwendet");

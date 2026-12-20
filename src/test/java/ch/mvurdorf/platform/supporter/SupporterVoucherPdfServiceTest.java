@@ -4,6 +4,7 @@ import ch.mvurdorf.platform.service.QRCodeService;
 import ch.mvurdorf.platform.utils.HtmlPdfUtil;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -24,6 +25,7 @@ class SupporterVoucherPdfServiceTest {
     private final SupporterVoucherPdfService service = new SupporterVoucherPdfService(null, new QRCodeService());
 
     @Test
+    @DisplayName("vouchers are selected by prefix and type, leaving out redeemed and expired ones, sorted by name")
     void select() {
         var muster = supporter(1000001L, "Max", "Muster", GOENNER, true, TODAY.minusMonths(2),
                                voucher(GOENNER, "ab-12345", null, TODAY),
@@ -52,7 +54,8 @@ class SupporterVoucherPdfServiceTest {
     }
 
     @Test
-    void voucherDocument() {
+    @DisplayName("the voucher document lays out two vouchers per row with QR code, type, name and code")
+    void voucherDocument_html() {
         var document = service.voucherDocument(entries());
 
         assertThat(document.select("table.vouchers > tbody > tr")).hasSize(2);
@@ -66,7 +69,8 @@ class SupporterVoucherPdfServiceTest {
     }
 
     @Test
-    void pdf() throws Exception {
+    @DisplayName("the voucher document renders to a single A4 portrait PDF page")
+    void voucherDocument_pdf() throws Exception {
         var pdf = HtmlPdfUtil.toPdf(service.voucherDocument(entries()));
 
         try (var document = Loader.loadPDF(pdf)) {
