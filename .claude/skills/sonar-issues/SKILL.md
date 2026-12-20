@@ -36,6 +36,7 @@ rules in `CLAUDE.md` — the common ones here:
 | S4449 | possibly-null value passed to a non-null parameter | make the value non-null (`x != null ? x : y`, not `requireNonNullElse`) or annotate the parameter |
 | S1117 | local variable hides a field | rename the local |
 | S1068 | unused private field | remove it |
+| S1612 | lambda that only calls one method | use a method reference (see Code Style in `CLAUDE.md`) |
 
 Coverage below the gate (`new_coverage`) is not fixed by code changes to the flagged lines; mention it
 rather than writing tests nobody asked for.

@@ -95,6 +95,12 @@ Each feature package typically contains:
 - **Close jOOQ streams** — never use jOOQ `.stream()` without explicit closing
 - **No deprecated API usage**
 
+### Code Style
+
+- **Method references over lambdas** when a lambda only calls one method: `dataProvider::refreshAll`, not
+  `() -> dataProvider.refreshAll()` (Sonar S1612). A method reference evaluates its receiver right away, so keep
+  the lambda when the receiver is a field that is reassigned or not yet set at that point.
+
 ### Null Safety (JSpecify + NullAway)
 
 - Every package under `ch.mvurdorf.platform` (except generated `jooq/`) has a `package-info.java` with

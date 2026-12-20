@@ -69,7 +69,7 @@ public class KonzerteView extends VerticalLayout {
             var addKonzert = primaryButton("Konzert",
                                            () -> KonzertDialog.create(konzerteService,
                                                                       kompositionService,
-                                                                      () -> dataProvider.refreshAll()));
+                                                                      dataProvider::refreshAll));
             addKonzert.setIcon(PLUS.create());
             controls.add(addKonzert);
         }
@@ -115,6 +115,6 @@ public class KonzerteView extends VerticalLayout {
     }
 
     private void edit(KonzertDto dto) {
-        KonzertDialog.edit(konzerteService, kompositionService, dto, () -> dataProvider.refreshAll());
+        KonzertDialog.edit(konzerteService, kompositionService, dto, dataProvider::refreshAll);
     }
 }
