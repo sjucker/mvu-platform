@@ -25,6 +25,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility.TextColor;
 import com.vaadin.flow.theme.lumo.LumoUtility.Width;
 import jakarta.annotation.security.RolesAllowed;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 
 import static ch.mvurdorf.platform.security.LoginService.SUPPORTER_GROUP;
 import static ch.mvurdorf.platform.ui.ComponentUtil.primaryButton;
@@ -94,7 +95,7 @@ public class VoucherScanView extends VerticalLayout {
     }
 
     @ClientCallable
-    void onQrCode(String text) {
+    void onQrCode(@Nullable String text) {
         try {
             showResult(supporterService.redeemVoucher(text, authenticatedUser.getName()));
         } catch (RuntimeException e) {

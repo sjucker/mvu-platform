@@ -369,7 +369,7 @@ public class SupporterService {
      * Redeems the voucher encoded in the given QR code (format {@code <externalId>:<code>}, see {@link #qrCode}).
      * The voucher is redeemed only if it is not yet redeemed, not expired and accessible for the supporter.
      */
-    public VoucherRedemptionDto redeemVoucher(String qrCode, String redeemedBy) {
+    public VoucherRedemptionDto redeemVoucher(@Nullable String qrCode, String redeemedBy) {
         var result = tryRedeemVoucher(qrCode, redeemedBy);
         // the raw QR code text is not logged: it is unvalidated input (may contain line breaks or unrelated personal data)
         if (result.status() == INVALID) {
@@ -380,7 +380,7 @@ public class SupporterService {
         return result;
     }
 
-    private VoucherRedemptionDto tryRedeemVoucher(String qrCode, String redeemedBy) {
+    private VoucherRedemptionDto tryRedeemVoucher(@Nullable String qrCode, String redeemedBy) {
         var parts = qrCode == null ? new String[0] : qrCode.strip().split(":", 2);
         if (parts.length != 2 || toLong(parts[0], -1L) < 0) {
             return VoucherRedemptionDto.invalid();

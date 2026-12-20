@@ -89,7 +89,7 @@ public class EventsService {
                       .stream();
     }
 
-    public List<EventDto> findAllFutureEventsForWebsite(Integer limit) {
+    public List<EventDto> findAllFutureEventsForWebsite(@Nullable Integer limit) {
         if (limit == null) {
             limit = Integer.MAX_VALUE;
         }
@@ -289,7 +289,7 @@ public class EventsService {
         return LocalDateTime.of(fromDate, LocalTime.MIN);
     }
 
-    private String title(LocalDate fromDate, LocalTime fromTime, LocalDate toDate, LocalTime toTime, boolean approximately) {
+    private String title(LocalDate fromDate, @Nullable LocalTime fromTime, @Nullable LocalDate toDate, @Nullable LocalTime toTime, boolean approximately) {
 
         var dayOfWeek = dayOfWeek(fromDate);
         var date = formatDate(fromDate, DATE_FORMAT_SHORT);
@@ -343,7 +343,7 @@ public class EventsService {
 
     }
 
-    public List<ProbeplanEntryDto> getProbeplan(LocalDate from, LocalDate to, LocalDate cutoffDate) {
+    public List<ProbeplanEntryDto> getProbeplan(@Nullable LocalDate from, @Nullable LocalDate to, @Nullable LocalDate cutoffDate) {
         if (from != null && to != null) {
             return getProbeplan(from, to);
         } else {

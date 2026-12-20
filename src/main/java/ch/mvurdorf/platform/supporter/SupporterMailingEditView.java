@@ -115,7 +115,7 @@ public class SupporterMailingEditView extends VerticalLayout implements HasUrlPa
     }
 
     @Override
-    public void setParameter(BeforeEvent event, @OptionalParameter Long id) {
+    public void setParameter(BeforeEvent event, @OptionalParameter @Nullable Long id) {
         removeAll();
         var mailing = id == null ? null : supporterMailingService.find(id).orElse(null);
         if (id != null && mailing == null) {
