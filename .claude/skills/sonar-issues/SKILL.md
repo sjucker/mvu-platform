@@ -54,7 +54,10 @@ excluding code, and not by tests that only execute lines without asserting anyth
     services, find fields/buttons in its tree and drive them (e.g. `VouchersDialogTest`, `SupporterViewTest`);
   - code that needs the database: extend `AbstractIntegrationTest` (Testcontainers Postgres, needs Docker) and
     build the service from `jooqDsl` (e.g. `EventsServiceIntegrationTest`).
-  - every test package needs a `@NullMarked` `package-info.java` (ArchUnit checks it).
+  - every test package needs a `@NullMarked` `package-info.java` (ArchUnit checks it; a package that also exists
+    in `src/main/java` gets it from there).
+  - name tests after the method under test, with a `@DisplayName` where the name alone does not say what is
+    checked (Code Style in `CLAUDE.md`).
 - Assert observable behaviour (returned values, service calls, notifications, field state) — including the
   branches behind the partly covered conditions.
 - Check the result before pushing: run `./mvnw verify`, then

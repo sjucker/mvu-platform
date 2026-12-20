@@ -100,6 +100,12 @@ Each feature package typically contains:
 - **Method references over lambdas** when a lambda only calls one method: `dataProvider::refreshAll`, not
   `() -> dataProvider.refreshAll()` (Sonar S1612). A method reference evaluates its receiver right away, so keep
   the lambda when the receiver is a field that is reassigned or not yet set at that point.
+- **Test names name the method under test; `@DisplayName` says what is tested.** No long descriptive method
+  names. With one test for a method, the test method is named like it (`description()`); with several, append a
+  short distinction after an underscore (`dispatch_missingSupporter()`, `dispatch_sendFails()`). The full
+  description goes into `@DisplayName("...")`; a single test for a method needs none when its name and body
+  already make clear what is checked (e.g. `formatDate()`). For views and dialogs, the method under test is the entry point
+  (`show`, `create`, `edit`) or the constructor (named after the class, e.g. `usersView_activeFilter()`).
 
 ### Null Safety (JSpecify + NullAway)
 
