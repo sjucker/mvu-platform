@@ -162,16 +162,16 @@ public class KonzertDialog extends Dialog {
             var targetItem = e.getDropTargetItem().orElse(null);
             var dropLocation = e.getDropLocation();
 
-            var draggedItem = this.draggedItem;
-            if (draggedItem == null || targetItem == null || draggedItem.equals(targetItem))
+            var dragged = draggedItem;
+            if (dragged == null || targetItem == null || dragged.equals(targetItem))
                 return;
 
-            entriesDataView.removeItem(draggedItem);
+            entriesDataView.removeItem(dragged);
 
             if (dropLocation == BELOW) {
-                entriesDataView.addItemAfter(draggedItem, targetItem);
+                entriesDataView.addItemAfter(dragged, targetItem);
             } else {
-                entriesDataView.addItemBefore(draggedItem, targetItem);
+                entriesDataView.addItemBefore(dragged, targetItem);
             }
         });
 

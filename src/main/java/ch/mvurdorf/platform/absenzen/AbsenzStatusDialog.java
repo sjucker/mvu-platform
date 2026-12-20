@@ -29,13 +29,11 @@ import static com.vaadin.flow.component.icon.VaadinIcon.THUMBS_UP;
 public class AbsenzStatusDialog extends Dialog {
 
     private final AbsenzenService absenzenService;
-    private final AuthenticatedUser authenticatedUser;
 
     private final Grid<Row> grid;
 
     private AbsenzStatusDialog(AbsenzenService absenzenService, AuthenticatedUser authenticatedUser, Long eventId, Runnable callback) {
         this.absenzenService = absenzenService;
-        this.authenticatedUser = authenticatedUser;
         this.grid = new Grid<>();
 
         grid.setSelectionMode(NONE);

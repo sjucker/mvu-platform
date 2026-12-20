@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Optional;
 
-import static java.util.Objects.requireNonNullElse;
 import static lombok.AccessLevel.PRIVATE;
 
 /**
@@ -47,7 +46,8 @@ public final class StaticImages {
         }
         try (var in = resource.getInputStream()) {
             var contentType = MediaTypeFactory.getMediaType(resource).orElse(MediaType.APPLICATION_OCTET_STREAM);
-            return Optional.of(new Image(requireNonNullElse(resource.getFilename(), path), contentType.toString(), in.readAllBytes()));
+            var fileName = resource.getFilename();
+            return Optional.of(new Image(fileName != null ? fileName : path, contentType.toString(), in.readAllBytes()));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

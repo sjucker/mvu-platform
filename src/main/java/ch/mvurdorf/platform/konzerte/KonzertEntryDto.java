@@ -10,7 +10,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.math.BigDecimal;
 
-import static java.util.Objects.requireNonNullElse;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 @Getter
@@ -33,7 +32,7 @@ public class KonzertEntryDto {
 
     public String titel() {
         if (kompositionId != null) {
-            return KompositionDto.getLabel(requireNonNullElse(kompositionTitel, ""), kompositionKomponist, kompositionArrangeur);
+            return KompositionDto.getLabel(kompositionTitel != null ? kompositionTitel : "", kompositionKomponist, kompositionArrangeur);
         } else {
             return "- %s -".formatted(placeholder);
         }
