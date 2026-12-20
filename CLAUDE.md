@@ -30,8 +30,7 @@ docker compose -p mvu -f src/main/docker/postgres.yml down && docker compose -p 
 Or use the IntelliJ run configuration `Application`.
 
 **Agentic development (Claude Code):** use the Vaadin Dev Loop instead of `spring-boot:run` /
-`mvn compile` to run the app and verify edits — see the `vaadin-devloop` skill
-(`.claude/skills/vaadin-devloop/`). `.vaadin/vaadin-dev start` launches the app, and
+`mvn compile` to run the app and verify edits — see the `vaadin-devloop` skill (`.claude/skills/vaadin-devloop/`). `.vaadin/vaadin-dev start` launches the app, and
 `.vaadin/vaadin-dev apply` hot-swaps saved edits. `VAADIN_DEV_DAEMON_OPTS` in `.claude/settings.json`
 makes the daemon start with the `local` profile. Don't run it alongside IntelliJ/`spring-boot:run`
 (port conflict). After a Vaadin upgrade, re-run `./mvnw vaadin:install-dev-cli` and commit the
@@ -106,6 +105,10 @@ Each feature package typically contains:
   ArchUnit enforces this and that every package (main and test) has a `@NullMarked` `package-info.java`.
 - NullAway runs as an Error Prone plugin in `maven-compiler-plugin` and **fails the build** on nullness errors.
   It checks main code only, not tests. Error Prone needs the `--add-exports` lines in `.mvn/jvm.config`.
+- **Running the NullAway check:** `./mvnw -q compile` (exit code `0` = clean, nullness errors are printed as
+  `[ERROR]` lines with file and line). The Vaadin Dev Loop (`.vaadin/vaadin-dev apply`) compiles with plain
+  javac without the Error Prone plugin, so a successful `apply` does **not** mean NullAway passes — after
+  changing nullness-relevant code, run the Maven compile once before committing.
 - For Vaadin fields set in an `init()` method instead of the constructor, use
   `@SuppressWarnings("NullAway.Init")` with a comment saying where they are set.
 
