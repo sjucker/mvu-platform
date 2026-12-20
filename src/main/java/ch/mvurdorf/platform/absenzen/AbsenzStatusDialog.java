@@ -1,6 +1,7 @@
 package ch.mvurdorf.platform.absenzen;
 
 import ch.mvurdorf.platform.common.AbsenzState;
+import ch.mvurdorf.platform.common.Register;
 import ch.mvurdorf.platform.security.AuthenticatedUser;
 import ch.mvurdorf.platform.ui.ComponentUtil;
 import ch.mvurdorf.platform.ui.LocalizedEnumRenderer;
@@ -24,7 +25,6 @@ import static com.vaadin.flow.component.grid.ColumnTextAlign.CENTER;
 import static com.vaadin.flow.component.grid.Grid.SelectionMode.NONE;
 import static com.vaadin.flow.component.icon.VaadinIcon.THUMBS_DOWN;
 import static com.vaadin.flow.component.icon.VaadinIcon.THUMBS_UP;
-import static java.util.Objects.requireNonNull;
 
 public class AbsenzStatusDialog extends Dialog {
 
@@ -32,7 +32,7 @@ public class AbsenzStatusDialog extends Dialog {
     private final AuthenticatedUser authenticatedUser;
 
     @SuppressWarnings("NullAway.Init") // initialized in init(), called right after construction
-    private Grid<AbsenzStatusDto> grid;
+    private Grid<Row> grid;
 
     private AbsenzStatusDialog(AbsenzenService absenzenService, AuthenticatedUser authenticatedUser) {
         this.absenzenService = absenzenService;
@@ -53,15 +53,15 @@ public class AbsenzStatusDialog extends Dialog {
     private void init(Long eventId, Runnable callback) {
         grid = new Grid<>();
         grid.setSelectionMode(NONE);
-        grid.addColumn(dto -> dto.isRegisterPlaceholder() ? dto.register().getDescription() : "").setWidth("120px").setFlexGrow(0).setHeader("Register");
+        grid.addColumn(row -> row instanceof RegisterHeader(var register) ? register.getDescription() : "").setWidth("120px").setFlexGrow(0).setHeader("Register");
         if (authenticatedUser.hasWritePermission(ABSENZEN_GROUP)) {
             grid.addComponentColumn(absenzStatusUpdater(NEGATIVE, THUMBS_DOWN, eventId)).setWidth("70px").setFlexGrow(0).setTextAlign(CENTER);
             grid.addComponentColumn(absenzStatusUpdater(POSITIVE, THUMBS_UP, eventId)).setWidth("70px").setFlexGrow(0).setTextAlign(CENTER);
         }
-        grid.addColumn(AbsenzStatusDto::name).setWidth("180px").setFlexGrow(0).setHeader("Name");
-        grid.addColumn(AbsenzStatusDto::remark).setWidth("150px").setResizable(true).setHeader("Bemerkung");
-        grid.addColumn(new LocalizedEnumRenderer<>(AbsenzStatusDto::status)).setWidth("120px").setFlexGrow(0).setHeader("Status");
-        grid.setPartNameGenerator(dto -> "absenz-status-" + dto.status());
+        grid.addColumn(row -> row instanceof Member(var dto) ? dto.name() : "").setWidth("180px").setFlexGrow(0).setHeader("Name");
+        grid.addColumn(row -> row instanceof Member(var dto) ? dto.remark() : "").setWidth("150px").setResizable(true).setHeader("Bemerkung");
+        grid.addColumn(new LocalizedEnumRenderer<>(row -> row instanceof Member(var dto) ? dto.status() : null)).setWidth("120px").setFlexGrow(0).setHeader("Status");
+        grid.setPartNameGenerator(row -> row instanceof Member(var dto) ? "absenz-status-" + dto.status() : null);
         grid.setItems(getItems(eventId));
 
         add(grid);
@@ -72,11 +72,11 @@ public class AbsenzStatusDialog extends Dialog {
         }));
     }
 
-    private ValueProvider<AbsenzStatusDto, ? extends Component> absenzStatusUpdater(AbsenzState state, VaadinIcon icon, Long eventId) {
-        return dto -> {
-            if (dto.status() != state && !dto.isRegisterPlaceholder()) {
+    private ValueProvider<Row, ? extends Component> absenzStatusUpdater(AbsenzState state, VaadinIcon icon, Long eventId) {
+        return row -> {
+            if (row instanceof Member(var dto) && dto.status() != state) {
                 var result = ComponentUtil.clickableIcon(icon, () -> {
-                    absenzenService.upsert(eventId, requireNonNull(dto.loginId()), state);
+                    absenzenService.upsert(eventId, dto.loginId(), state);
                     grid.setItems(getItems(eventId));
                 });
                 result.setColor("grey");
@@ -86,14 +86,26 @@ public class AbsenzStatusDialog extends Dialog {
         };
     }
 
-    private List<AbsenzStatusDto> getItems(Long eventId) {
+    private List<Row> getItems(Long eventId) {
         var absenzenPerRegister = absenzenService.findAbsenzenStatusByEvent(eventId);
         return absenzenPerRegister.entrySet().stream()
                                   .sorted(Map.Entry.comparingByKey())
-                                  .<AbsenzStatusDto>mapMulti((entry, consumer) -> {
-                                      consumer.accept(AbsenzStatusDto.of(entry.getKey()));
-                                      entry.getValue().forEach(consumer);
+                                  .<Row>mapMulti((entry, consumer) -> {
+                                      consumer.accept(new RegisterHeader(entry.getKey()));
+                                      entry.getValue().forEach(dto -> consumer.accept(new Member(dto)));
                                   })
                                   .toList();
+    }
+
+    /**
+     * A grid row: either a header row grouping the members of a register, or a member's absence status.
+     */
+    private sealed interface Row permits RegisterHeader, Member {
+    }
+
+    private record RegisterHeader(Register register) implements Row {
+    }
+
+    private record Member(AbsenzStatusDto dto) implements Row {
     }
 }
