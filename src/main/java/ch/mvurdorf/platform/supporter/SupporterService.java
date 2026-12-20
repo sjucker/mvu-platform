@@ -14,12 +14,15 @@ import ch.mvurdorf.platform.service.QRCodeService;
 import ch.mvurdorf.platform.utils.DateUtil;
 import com.vaadin.flow.data.provider.ConfigurableFilterDataProvider;
 import com.vaadin.flow.data.provider.DataProvider;
+import com.vaadin.flow.data.provider.QuerySortOrder;
+import com.vaadin.flow.data.provider.SortDirection;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Record1;
+import org.jooq.SortField;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +31,7 @@ import javax.imageio.stream.MemoryCacheImageOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
@@ -58,6 +62,8 @@ import static org.jooq.impl.DSL.select;
 @RequiredArgsConstructor
 public class SupporterService {
 
+    public static final String SORT_LAST_PAYMENT = "lastPayment";
+
     private final DSLContext jooqDsl;
     private final SupporterDao supporterDao;
     private final VoucherDao voucherDao;
@@ -69,7 +75,7 @@ public class SupporterService {
 
     public ConfigurableFilterDataProvider<SupporterDto, Void, String> dataProvider() {
         var dataProvider = DataProvider.<SupporterDto, String>fromFilteringCallbacks(
-                query -> fetch(query.getFilter().orElse(null), query.getOffset(), query.getLimit()),
+                query -> fetch(query.getFilter().orElse(null), sortFields(query.getSortOrders()), query.getOffset(), query.getLimit()),
                 query -> count(query.getFilter().orElse(null))
         );
         return dataProvider.withConfigurableFilter();
@@ -80,18 +86,34 @@ public class SupporterService {
     }
 
     public List<SupporterDto> fetchAll(Condition condition) {
-        return fetch(condition, 0, MAX_VALUE);
+        return fetch(condition, List.of(), 0, MAX_VALUE);
     }
 
-    private Stream<SupporterDto> fetch(String filter, int offset, int limit) {
-        return fetch(filterCondition(filter), offset, limit).stream();
+    private Stream<SupporterDto> fetch(String filter, List<SortField<?>> sortFields, int offset, int limit) {
+        return fetch(filterCondition(filter), sortFields, offset, limit).stream();
     }
 
     private Optional<SupporterDto> fetch(Condition condition) {
-        return fetch(condition, 0, 1).stream().findFirst();
+        return fetch(condition, List.of(), 0, 1).stream().findFirst();
     }
 
-    private List<SupporterDto> fetch(Condition condition, int offset, int limit) {
+    private static List<SortField<?>> sortFields(List<QuerySortOrder> sortOrders) {
+        var sortFields = new ArrayList<SortField<?>>();
+        for (var sortOrder : sortOrders) {
+            if (SORT_LAST_PAYMENT.equals(sortOrder.getSorted())) {
+                var lastPayment = DSL.field(select(DSL.max(SUPPORTER_PAYMENT.DATUM))
+                                                    .from(SUPPORTER_PAYMENT)
+                                                    .where(SUPPORTER_PAYMENT.FK_SUPPORTER.eq(SUPPORTER.ID)));
+                sortFields.add(sortOrder.getDirection() == SortDirection.ASCENDING
+                                       ? lastPayment.asc().nullsFirst()
+                                       : lastPayment.desc().nullsLast());
+            }
+        }
+        sortFields.add(SUPPORTER.ID.asc());
+        return sortFields;
+    }
+
+    private List<SupporterDto> fetch(Condition condition, List<SortField<?>> sortFields, int offset, int limit) {
         return jooqDsl.select(
                               SUPPORTER,
                               multiset(
@@ -120,6 +142,7 @@ public class SupporterService {
                       )
                       .from(SUPPORTER)
                       .where(condition)
+                      .orderBy(sortFields)
                       .offset(offset)
                       .limit(limit)
                       .fetch(it -> {
