@@ -28,9 +28,6 @@ public class SharedNotenView extends VerticalLayout implements HasUrlParameter<S
     private final NotenService notenService;
     private final StorageService storageService;
 
-    @SuppressWarnings("NullAway.Init") // initialized in setParameter(), before the view is set up
-    private ShareableLinkDto link;
-
     public SharedNotenView(ShareableLinkService shareableLinkService, NotenService notenService, StorageService storageService) {
         this.shareableLinkService = shareableLinkService;
         this.notenService = notenService;
@@ -39,7 +36,7 @@ public class SharedNotenView extends VerticalLayout implements HasUrlParameter<S
         setSizeFull();
     }
 
-    private void setupView() {
+    private void setupView(ShareableLinkDto link) {
         removeAll();
         add(new H3(link.description()));
 
@@ -67,7 +64,6 @@ public class SharedNotenView extends VerticalLayout implements HasUrlParameter<S
             return;
         }
 
-        this.link = optionalLink.get();
-        setupView();
+        setupView(optionalLink.get());
     }
 }

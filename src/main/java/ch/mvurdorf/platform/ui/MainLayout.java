@@ -41,7 +41,7 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
     private final @Nullable BuildProperties buildProperties;
     private final AuthenticatedUser authenticatedUser;
 
-    private H1 viewTitle;
+    private final H1 viewTitle = new H1();
 
     public MainLayout(AuthenticatedUser authenticatedUser, @Nullable BuildProperties buildProperties) {
         this.authenticatedUser = authenticatedUser;
@@ -56,7 +56,6 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         var toggle = new DrawerToggle();
         toggle.setAriaLabel("Menu");
 
-        viewTitle = new H1();
         viewTitle.addClassNames(FontSize.LARGE, Margin.NONE);
 
         addToNavbar(true, toggle, viewTitle);

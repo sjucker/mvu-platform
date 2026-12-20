@@ -97,7 +97,7 @@ public class KonzertSetlistPdfService {
 
         Writer(PDDocument document) throws IOException {
             this.document = document;
-            newPage();
+            this.stream = addPage();
         }
 
         void space(float height) {
@@ -136,13 +136,18 @@ public class KonzertSetlistPdfService {
         }
 
         private void newPage() throws IOException {
-            if (stream != null) {
-                stream.close();
-            }
+            stream.close();
+            stream = addPage();
+        }
+
+        /**
+         * Adds a new page to the document, moves to its top and returns the content stream to draw on it.
+         */
+        private PDPageContentStream addPage() throws IOException {
             var page = new PDPage(A4);
             document.addPage(page);
-            stream = new PDPageContentStream(document, page);
             y = A4.getHeight() - MARGIN;
+            return new PDPageContentStream(document, page);
         }
 
         private static List<String> wrap(String text, PDFont font, float fontSize, float maxWidth) throws IOException {

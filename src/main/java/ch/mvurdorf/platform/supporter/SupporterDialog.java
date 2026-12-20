@@ -35,8 +35,7 @@ public class SupporterDialog extends Dialog {
     private final boolean readOnly;
     private final List<SupporterPaymentComponent> newPayments;
 
-    @SuppressWarnings("NullAway.Init") // initialized in show(), right after construction
-    private VerticalLayout newPaymentsContainer;
+    private final VerticalLayout newPaymentsContainer = new VerticalLayout();
 
     private SupporterDialog(SupporterDto dto, boolean readOnly) {
         this.dto = dto;
@@ -88,7 +87,6 @@ public class SupporterDialog extends Dialog {
             header.setAlignItems(CENTER);
             content.add(header);
 
-            newPaymentsContainer = new VerticalLayout();
             newPaymentsContainer.setSpacing(false);
             newPaymentsContainer.setPadding(false);
 

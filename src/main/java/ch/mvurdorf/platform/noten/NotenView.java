@@ -49,9 +49,9 @@ public class NotenView extends VerticalLayout {
     private final PlatformProperties platformProperties;
     private final AuthenticatedUser authenticatedUser;
 
-    private HorizontalLayout controls;
-    private Grid<KompositionDto> grid;
-    private ConfigurableFilterDataProvider<KompositionDto, Void, String> dataProvider;
+    private final HorizontalLayout controls = new HorizontalLayout();
+    private final Grid<KompositionDto> grid = new Grid<>();
+    private final ConfigurableFilterDataProvider<KompositionDto, Void, String> dataProvider;
 
     public NotenView(NotenService notenService,
                      StorageService storageService,
@@ -67,6 +67,7 @@ public class NotenView extends VerticalLayout {
         this.shareableLinkService = shareableLinkService;
         this.platformProperties = platformProperties;
         this.authenticatedUser = authenticatedUser;
+        this.dataProvider = kompositionService.dataProvider();
 
         setSizeFull();
         createControls();
@@ -75,9 +76,7 @@ public class NotenView extends VerticalLayout {
     }
 
     private void createGrid() {
-        grid = new Grid<>();
         grid.setSelectionMode(MULTI);
-        dataProvider = kompositionService.dataProvider();
         grid.setDataProvider(dataProvider);
 
         grid.addColumn(clickableIcon(UPLOAD, dto -> NotenPdfUploadDialog.show(notenPdfUploadService, dto, uploaded -> refreshItemIfNeeded(dto, uploaded)), "Noten-Upload")).setWidth("60px").setFlexGrow(0);
@@ -127,7 +126,6 @@ public class NotenView extends VerticalLayout {
     }
 
     private void createControls() {
-        controls = new HorizontalLayout();
         if (authenticatedUser.hasWritePermission(NOTEN_GROUP)) {
             controls.add(new Button("Komposition hinzufügen", _ -> KompositionDialog.show(kompositionDto -> {
                 kompositionService.insert(kompositionDto);

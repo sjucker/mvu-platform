@@ -24,17 +24,12 @@ public class UserDialog extends Dialog {
     private final Mode mode;
     private final Consumer<UserDto> callback;
 
-    // the fields are created in init(), called right after construction
-    @SuppressWarnings("NullAway.Init")
-    private EmailField email;
-    @SuppressWarnings("NullAway.Init")
-    private TextField name;
-    @SuppressWarnings("NullAway.Init")
-    private CheckboxGroup<Instrument> instrumentPermissions;
-    @SuppressWarnings("NullAway.Init")
-    private Select<Register> register;
-    @SuppressWarnings("NullAway.Init")
-    private Checkbox sendReminder;
+    private final EmailField email = new EmailField("E-Mail");
+    private final TextField name = new TextField("Name");
+    private final CheckboxGroup<Instrument> instrumentPermissions =
+            new CheckboxGroup<>("Notenberechtigung (leer lassen, falls keine Einschränkung)", Instrument.values());
+    private final Select<Register> register = new Select<>();
+    private final Checkbox sendReminder = new Checkbox("Erinnerung senden");
     private @Nullable Long userId = null;
 
     private UserDialog(Mode mode, Consumer<UserDto> callback) {
@@ -73,25 +68,20 @@ public class UserDialog extends Dialog {
 
         var formLayout = new FormLayout();
 
-        email = new EmailField("E-Mail");
         email.setRequired(true);
         formLayout.add(email);
 
-        name = new TextField("Name");
         name.setRequired(true);
         formLayout.add(name);
 
-        register = new Select<>();
         register.setLabel("Register");
         register.setItems(Register.values());
         register.setItemLabelGenerator(Register::getDescription);
         register.setEmptySelectionAllowed(false);
         formLayout.add(register);
 
-        sendReminder = new Checkbox("Erinnerung senden");
         formLayout.add(sendReminder);
 
-        instrumentPermissions = new CheckboxGroup<>("Notenberechtigung (leer lassen, falls keine Einschränkung)", Instrument.values());
         instrumentPermissions.setItemLabelGenerator(Instrument::getDescription);
         formLayout.add(instrumentPermissions, 2);
 
