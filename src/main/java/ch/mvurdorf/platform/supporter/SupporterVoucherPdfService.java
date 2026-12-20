@@ -114,15 +114,14 @@ public class SupporterVoucherPdfService {
         document.head().appendElement("style").text(STYLE);
 
         var table = document.body().appendElement("table").addClass("vouchers").appendElement("tbody");
-        Element row = null;
-        for (var i = 0; i < entries.size(); i++) {
-            if (i % 2 == 0) {
-                row = table.appendElement("tr");
-            }
+        for (var i = 0; i < entries.size(); i += 2) {
+            var row = table.appendElement("tr");
             voucher(row.appendElement("td").addClass("voucher"), entries.get(i));
-        }
-        if (entries.size() % 2 == 1) {
-            row.appendElement("td").addClass("empty");
+            if (i + 1 < entries.size()) {
+                voucher(row.appendElement("td").addClass("voucher"), entries.get(i + 1));
+            } else {
+                row.appendElement("td").addClass("empty");
+            }
         }
         return document;
     }

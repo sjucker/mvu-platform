@@ -1,5 +1,7 @@
 package ch.mvurdorf.platform.supporter;
 
+import org.jspecify.annotations.Nullable;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -7,12 +9,12 @@ import java.time.LocalDateTime;
  * Result of scanning a voucher QR code. All fields except {@code status} are null for {@link Status#INVALID}.
  */
 public record VoucherRedemptionDto(Status status,
-                                   String supporterName,
-                                   String description,
-                                   String code,
-                                   LocalDate validUntil,
-                                   LocalDateTime redeemedAt,
-                                   String redeemedBy) {
+                                   @Nullable String supporterName,
+                                   @Nullable String description,
+                                   @Nullable String code,
+                                   @Nullable LocalDate validUntil,
+                                   @Nullable LocalDateTime redeemedAt,
+                                   @Nullable String redeemedBy) {
 
     public enum Status {
         REDEEMED,

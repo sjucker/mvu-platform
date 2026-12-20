@@ -1,5 +1,7 @@
 package ch.mvurdorf.platform.supporter;
 
+import org.jspecify.annotations.Nullable;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -11,9 +13,9 @@ import java.time.LocalDateTime;
 public record SupporterVoucherDto(String code,
                                   String description,
                                   LocalDate validUntil,
-                                  LocalDateTime redeemedAt,
-                                  String redeemedBy,
-                                  Integer paidWithinMonths,
+                                  @Nullable LocalDateTime redeemedAt,
+                                  @Nullable String redeemedBy,
+                                  @Nullable Integer paidWithinMonths,
                                   String codePrefix,
                                   SupporterType type) {
 }
