@@ -7,6 +7,7 @@ import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.checkbox.CheckboxGroup;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextField;
@@ -17,6 +18,7 @@ import static ch.mvurdorf.platform.ui.ComponentUtil.primaryButton;
 import static ch.mvurdorf.platform.users.UserDialog.Mode.CREATE;
 import static ch.mvurdorf.platform.users.UserDialog.Mode.EDIT;
 import static com.vaadin.flow.component.ModalityMode.STRICT;
+import static com.vaadin.flow.component.notification.Notification.Position.TOP_CENTER;
 
 public class UserDialog extends Dialog {
 
@@ -54,6 +56,11 @@ public class UserDialog extends Dialog {
         setHeaderTitle(mode == CREATE ? "User erstellen" : "User bearbeiten");
         getFooter().add(new Button("Abbrechen", e -> close()),
                         primaryButton("Speichern", () -> {
+                            if (email.isEmpty() || email.isInvalid() || name.isEmpty() || register.isEmpty()) {
+                                Notification.show("Es gibt Validierungsfehler!", 3000, TOP_CENTER);
+                                return;
+                            }
+
                             callback.accept(new UserDto(userId,
                                                         email.getValue(),
                                                         name.getValue(),
@@ -79,6 +86,7 @@ public class UserDialog extends Dialog {
         register.setItems(Register.values());
         register.setItemLabelGenerator(Register::getDescription);
         register.setEmptySelectionAllowed(false);
+        register.setRequiredIndicatorVisible(true);
         formLayout.add(register);
 
         sendReminder = new Checkbox("Erinnerung senden");
